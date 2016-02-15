@@ -1,3 +1,7 @@
+import inspect
+import datetime
+from weakref import WeakSet, WeakKeyDictionary
+
 import zmq  
 import fklab.utilities.yaml as yaml
 
@@ -183,4 +187,127 @@ class Falcon:
         request = '{{{processor}: {{{method}: {value}}}}}'.format(processor=str(processor), method=str(method), value=yaml.dump(kwargs))
         reply = self.graph_apply(request)
         return reply
+
+
+class FalconEvent(object):
+    def __init__(self):
+        self._functions = WeakSet()
+        self._methods = WeakKeyDictionary()
+
+    def __call__(self, *args, **kargs):
+        # Call handler functions
+        for func in self._functions:
+            func(*args, **kargs)
+
+        # Call handler methods
+        for obj, funcs in self._methods.items():
+            for func in funcs:
+                func(obj, *args, **kargs)
+
+    def connect(self, slot):
+        if inspect.ismethod(slot):
+            if slot.__self__ not in self._methods:
+                self._methods[slot.__self__] = set()
+        
+            self._methods[slot.__self__].add(slot.__func__)
+
+        else:
+            self._functions.add(slot)
+
+    def disconnect(self, slot):
+        if inspect.ismethod(slot):
+            if slot.__self__ in self._methods:
+                self._methods[slot.__self__].remove(slot.__func__)
+        else:
+            if slot in self._functions:
+                self._functions.remove(slot)
+
+    def clear(self):
+        self._functions.clear()
+        self._methods.clear()
+
+class FalconEvents:
+    
+    def __init__(self, address='localhost', port=5556, context=None):
+        self._ip_address = str(address)
+        self._port = int(port)
+        
+        self._context = context or zmq.Context.instance()
+        self._poller = zmq.Poller()
+        self._socket = None
+        
+        self._events = dict( debug=FalconEvent(), 
+                             info=FalconEvent(), 
+                             update=FalconEvent(), 
+                             state=FalconEvent() )
+        
+        self._connect()
+    
+    @property
+    def debug(self):
+        return self._events['debug']
+    
+    @property
+    def info(self):
+        return self._events['info']
+    
+    @property
+    def update(self):
+        return self._events['update']
+    
+    @property
+    def state(self):
+        return self._events['state']
+    
+    def _connect(self):
+        self._socket = self._context.socket(zmq.SUB)
+        #self._socket.RCVTIMEO = 1000
+        self._socket.connect( self.server_address )
+        self._socket.setsockopt(zmq.SUBSCRIBE,"")
+        self._poller.register(self._socket, zmq.POLLIN)
+        
+    def _disconnect(self):       
+        self._socket.setsockopt(zmq.LINGER,0)
+        self._socket.close()
+        self._poller.unregister(self._socket)
+        self._socket = None
+    
+    def _reconnect(self):
+        self._disconnect()
+        self._connect()
+    
+    @property
+    def connected(self):
+        return self._socket is not None
+    
+    @property
+    def server_address(self):
+        return "tcp://{ip}:{port}".format(ip=self._ip_address, port=self._port)
+    
+    def poll(self):
+        s = dict( self._poller.poll() )
+        
+        if self._socket in s and s[self._socket] == zmq.POLLIN:
+            return True
+        
+        return False
+    
+    def get_next_event(self):
+        message = self._socket.recv_multipart()
+        return message
+    
+    def parse_event(self, message):
+        
+        d = dict( kind=message[0].lower(), when=datetime.datetime.strptime(message[1],'%Y/%m/%d %H:%M:%S'), what=message[2] )
+        if len(message)>3:
+            d['where'] = message[3]
+        
+        return d
+    
+    def process_next_event(self):
+        event = self.parse_event( self.get_next_event() )
+        
+        if event['kind'] in self._events:
+            self._events[event['kind']](event)
+    
     
