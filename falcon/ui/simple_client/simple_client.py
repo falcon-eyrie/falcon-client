@@ -1,20 +1,48 @@
 from PyQt4 import QtGui
-from PyQt4.QtGui import QApplication, QMainWindow
-from PyQt4.QtCore import QThread, pyqtSignal, pyqtSlot
+from PyQt4.QtGui import QApplication, QMainWindow, QStyledItemDelegate
+from PyQt4.QtCore import QThread, pyqtSignal, pyqtSlot, Qt
 
 import sys
+import datetime
+import re
+import argparse
+import enum
 
 from falcon_client_design import Ui_MainWindow
 
 from falcon.falcon_server import Falcon, FalconEvents
 
+def _local_match( target, expr, use_regex=False ):
+    
+    if use_regex:
+        return re.search(expr, target) is not None
+    else:
+        return expr in target
+
+GraphInfoType = enum.Enum('GraphInfoType', 'inputs outputs states methods options', start=1001)
+
+def dict2subtree( d, parent=None, type=0, editable=False):
+    
+    for k,v in d.iteritems():
+        if isinstance(v,dict):
+            parent = QtGui.QTreeWidgetItem( parent, [k, ''], type )
+            dict2subtree( v, parent, type )
+        else:
+            item = QtGui.QTreeWidgetItem( parent, [k, str(v)], type )
+            if editable:
+                item.setFlags(item.flags() | Qt.ItemIsEditable)
+
+class NoEditDelegate(QStyledItemDelegate):
+    def createEditor(self, *args):
+        return None
+
 class FalconEventThread(QThread):
     
     event = pyqtSignal(dict)
     
-    def __init__(self):
+    def __init__(self, address='localhost', port=5556):
         QThread.__init__(self)
-        self._falcon = FalconEvents()
+        self._falcon = FalconEvents(address=address, port=port)
         self._done = False
     
     def __del__(self):
@@ -29,72 +57,318 @@ class FalconEventThread(QThread):
             while self._falcon.poll():
                 event = self._falcon.parse_event( self._falcon.get_next_event() )
                 self.event.emit( event )
-            self.msleep(100)
+            self.msleep(10)
         self._done = True
 
 class FalconClientWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, address='localhost', port=5555, logport=5556):
         QMainWindow.__init__(self)
         
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
-        self.thread = FalconEventThread()
-        self.falcon = Falcon()
+        self.ui.graphTree.setItemDelegateForColumn(0, NoEditDelegate() )
         
-        self.thread.event.connect( self.show_event )
+        self._address = str(address)
+        self._port = int(port)
+        self._logport = int(logport)
+        
+        self.thread = FalconEventThread(address=self._address, port=self._logport)
+        self.falcon = Falcon(address=self._address, port=self._port)
+        
+        self._graph_filter = [GraphInfoType['inputs'], GraphInfoType['outputs'], GraphInfoType['options'], GraphInfoType['states'], GraphInfoType['methods']]
+        self._graph_filter_ui_set()
+        
+        self._events  = []
+        
+        self._event_filter_type = ['info','state']
+        
+        self._event_filter_what_enabled = False
+        self._event_filter_what = ''
+        self._event_filter_what_regex = False
+        
+        now = datetime.datetime.now()
+        now = now - datetime.timedelta(microseconds=now.microsecond)
+        
+        self._event_filter_when_from_enabled = False
+        self._event_filter_when_from = now
+        
+        self._event_filter_when_to_enabled = False
+        self._event_filter_when_to = now
+        
+        self._event_filter_where_enabled = False
+        self._event_filter_where = ''
+        self._event_filter_where_regex = False
+        
+        self._event_filter_ui_set()
+        
+        self.ui.revertFilters.setEnabled(False)
+        self.ui.applyFilters.setEnabled(False)
+        
+        self._event_default_format = '{when:%H:%M:%S} {kind} {what}'
+        self._event_format = dict( debug='<font color="Black"><b>{when:%H:%M:%S}</b> {what}</font> <font color="ForestGreen"><i>{where}</i></font>',
+                                   info='<font color="RoyalBlue"><b>{when:%H:%M:%S}</b> {kind} - {what}</font>',
+                                   update='<font color="OrangeRed"><b>{when:%H:%M:%S}</b> {kind} - {what}</font>')
+        
+        self.thread.event.connect( self.process_event )
         
         self.thread.start()
     
+    def _graph_filter_ui_set(self):
+        
+        self.ui.graph_inputs_filter.blockSignals(True)
+        self.ui.graph_outputs_filter.blockSignals(True)
+        self.ui.graph_options_filter.blockSignals(True)
+        self.ui.graph_states_filter.blockSignals(True)
+        self.ui.graph_methods_filter.blockSignals(True)
+        
+        self.ui.graph_inputs_filter.setChecked( GraphInfoType['inputs'] in self._graph_filter )
+        self.ui.graph_outputs_filter.setChecked( GraphInfoType['outputs'] in self._graph_filter )
+        self.ui.graph_options_filter.setChecked( GraphInfoType['options'] in self._graph_filter )
+        self.ui.graph_states_filter.setChecked( GraphInfoType['states'] in self._graph_filter )
+        self.ui.graph_methods_filter.setChecked( GraphInfoType['methods'] in self._graph_filter )
+        
+        self.ui.graph_inputs_filter.blockSignals(False)
+        self.ui.graph_outputs_filter.blockSignals(False)
+        self.ui.graph_options_filter.blockSignals(False)
+        self.ui.graph_states_filter.blockSignals(False)
+        self.ui.graph_methods_filter.blockSignals(False)
+        
+    def _graph_filter_ui_get(self):
+        
+        f = []
+        if self.ui.graph_inputs_filter.isChecked(): f.append(GraphInfoType['inputs'])
+        if self.ui.graph_outputs_filter.isChecked(): f.append(GraphInfoType['outputs'])
+        if self.ui.graph_options_filter.isChecked(): f.append(GraphInfoType['options'])
+        if self.ui.graph_states_filter.isChecked(): f.append(GraphInfoType['states'])
+        if self.ui.graph_methods_filter.isChecked(): f.append(GraphInfoType['methods'])
+        self._graph_filter = f
+    
+    def _event_filter_ui_set(self):
+        
+        self.ui.info_filter.setChecked( 'info' in self._event_filter_type )
+        self.ui.state_filter.setChecked( 'state' in self._event_filter_type )
+        self.ui.update_filter.setChecked( 'update' in self._event_filter_type )
+        self.ui.event_filter.setChecked( 'event' in self._event_filter_type )
+        self.ui.debug_filter.setChecked( 'debug' in self._event_filter_type )
+        self.ui.error_filter.setChecked( 'error' in self._event_filter_type )
+        
+        self.ui.what_filter.setChecked(self._event_filter_what_enabled)
+        self.ui.when_from_filter.setChecked(self._event_filter_when_from_enabled)
+        self.ui.when_to_filter.setChecked(self._event_filter_when_to_enabled)
+        self.ui.where_filter.setChecked(self._event_filter_where_enabled)
+        
+        self.ui.what.setText(self._event_filter_what)
+        self.ui.where.setText(self._event_filter_where)
+        
+        self.ui.when_from_date.setDate(self._event_filter_when_from.date())
+        self.ui.when_to_date.setDate(self._event_filter_when_to.date())
+        
+        self.ui.when_from_time.setTime(self._event_filter_when_from.time())
+        self.ui.when_to_time.setTime(self._event_filter_when_to.time())
+        
+        self.ui.what_regex.setChecked(self._event_filter_what_regex)
+        self.ui.where_regex.setChecked(self._event_filter_where_regex)
+    
+    def _event_filter_ui_get(self):
+        
+        f = []
+        if self.ui.info_filter.isChecked(): f.append('info')
+        if self.ui.state_filter.isChecked(): f.append('state')
+        if self.ui.update_filter.isChecked(): f.append('update')
+        if self.ui.event_filter.isChecked(): f.append('event')
+        if self.ui.debug_filter.isChecked(): f.append('debug')
+        if self.ui.error_filter.isChecked(): f.append('error')
+        
+        self._event_filter_type = f
+        
+        self._event_filter_what_enabled = self.ui.what_filter.isChecked()
+        self._event_filter_when_from_enabled = self.ui.when_from_filter.isChecked()
+        self._event_filter_when_to_enabled = self.ui.when_to_filter.isChecked()
+        self._event_filter_where_enabled = self.ui.where_filter.isChecked()
+        
+        self._event_filter_what = str(self.ui.what.text())
+        self._event_filter_where = str(self.ui.where.text())
+        
+        self._event_filter_when_from = datetime.datetime.combine( self.ui.when_from_date.date().toPyDate(), self.ui.when_from_time.time().toPyTime() )
+        self._event_filter_when_to = datetime.datetime.combine( self.ui.when_to_date.date().toPyDate(), self.ui.when_to_time.time().toPyTime() )
+        
+        self._event_filter_what_regex = self.ui.what_regex.isChecked()
+        self._event_filter_where_regex = self.ui.where_regex.isChecked()
+    
+    @pyqtSlot(QtGui.QTreeWidgetItem,int)
+    def state_changed(self, item, col):
+        
+        processor = item.parent().parent().text(0)
+        state = item.text(0)
+        value = item.text(col)
+        
+        try:
+            b = self.falcon.update_state( processor, state, value )
+            if not b:
+                item.setText(1,self.falcon.retrieve_state( processor, state ) )
+        except:
+            # no connection
+            QtGui.QMessageBox.warning(self, 'Error', 'Error updating processor state. Graph data is invalid.')
+            self.ui.graphTree.clear()
+    
+    @pyqtSlot()
+    def graph_filter_changed(self):
+        
+        self._graph_filter_ui_get()
+        
+        for k in range(self.ui.graphTree.topLevelItemCount()):
+            
+            parent = self.ui.graphTree.topLevelItem(k)
+            
+            for c in range(parent.childCount()):
+                
+                child = parent.child(c)
+                
+                child.setHidden( GraphInfoType(child.type()) not in self._graph_filter )
+                
+    
+    @pyqtSlot()
+    def refresh_graph(self):
+        self.ui.graphTree.clear()
+        try:
+            g = self.falcon.graph_definition()            
+        except:
+            return
+        
+        for p,data in g['processors'].iteritems():
+            top_item = QtGui.QTreeWidgetItem( None, [p, data['class']] )
+            
+            if 'inports' in data:
+                child_item = QtGui.QTreeWidgetItem( top_item, ['input ports', ''], GraphInfoType['inputs'].value )
+                dict2subtree( data['inports'], child_item, GraphInfoType['inputs'].value )
+            
+            if 'outports' in data:
+                child_item = QtGui.QTreeWidgetItem( top_item, ['output ports', ''], GraphInfoType['outputs'].value )
+                dict2subtree( data['outports'], child_item, GraphInfoType['outputs'].value )
+            
+            if 'states' in data:
+                child_item = QtGui.QTreeWidgetItem( top_item, ['states', ''], GraphInfoType['states'].value )
+                dict2subtree( data['states'], child_item, GraphInfoType['states'].value, True )
+            
+            if 'methods' in data:
+                child_item = QtGui.QTreeWidgetItem( top_item, ['methods', ''], GraphInfoType['methods'].value )
+                dict2subtree( data['methods'], child_item, GraphInfoType['methods'].value )
+            
+            if 'options' in data:
+                child_item = QtGui.QTreeWidgetItem( top_item, ['options', ''], GraphInfoType['options'].value )
+                dict2subtree( data['options'], child_item, GraphInfoType['options'].value )
+            
+            self.ui.graphTree.addTopLevelItem( top_item )
+        
+        self.graph_filter_changed()
+
+    @pyqtSlot()
+    def filter_changed(self):
+        self.ui.revertFilters.setEnabled(True)
+        self.ui.applyFilters.setEnabled(True)
+        
+    @pyqtSlot()
+    def revert_filters(self):
+        self._event_filter_ui_set()
+        self.ui.revertFilters.setEnabled(False)
+        self.ui.applyFilters.setEnabled(False)
+    
+    @pyqtSlot()
+    def apply_filters(self):
+        self._event_filter_ui_get()
+        self.ui.applyFilters.setEnabled(False)
+        self.ui.revertFilters.setEnabled(False)
+        
+        # filter/show all messages
+        self.ui.messages.clear()
+        for e in self._events:
+            if self.filter_event( e ):
+                self.show_event( e )
+    
+    @pyqtSlot()
+    def clear_messages(self):
+        self._events = []
+        self.ui.messages.clear()
+    
     @pyqtSlot(dict)
+    def process_event(self, event):
+        
+        # save event
+        self._events.append( event )
+        
+        # apply filter and show
+        if self.filter_event( event ):
+            self.show_event( event )
+    
+    def filter_event( self, event ):
+        # keep messages for which:
+        # kind in type_filter
+        # and when>=from
+        # and when<=to
+        # and what matches or where matches
+        
+        b = event['kind'] in self._event_filter_type
+        
+        if self._event_filter_when_from_enabled:
+            b = b and event['when']>=self._event_filter_when_from
+        if self._event_filter_when_to_enabled:
+            b = b and event['when']<=self._event_filter_when_to
+        
+        m = not (self._event_filter_what_enabled or self._event_filter_where_enabled)
+        
+        m = m or (self._event_filter_what_enabled and _local_match( event['what'], self._event_filter_what, self._event_filter_what_regex ) )
+        m = m or (self._event_filter_where_enabled and _local_match( event['where'], self._event_filter_where, self._event_filter_where_regex ) )
+        
+        return (b and m)
+    
     def show_event(self, event):
         
-        color = 'Black'
+        txt = self._event_format.get(event['kind'], self._event_default_format)
         
-        if event['kind']=='debug':
-            target = self.ui.textEdit
-            fmt = '<font color="{color}"><b>{when:%H:%M:%S}</b> {what}</font> <font color="ForestGreen"><i>{where}</i></font><br>';
-        else:
-            target = self.ui.textEdit_2
-            fmt = '<font color="{color}"><b>{when:%H:%M:%S}</b> {kind} - {what}</font><br>';
-            if event['kind']=='info':
-                color = 'RoyalBlue'
-            elif event['kind']=='update':
-                color = 'OrangeRed'
-        
-        cursor = target.textCursor()
-        cursor.setPosition(0)
-        cursor.insertHtml( fmt.format(color=color,**event) )
+        #cursor = self.ui.messages.textCursor()
+        #cursor.setPosition(0)
+        #cursor.insertHtml( txt.format(**event) )
+        self.ui.messages.append( txt.format(**event) )
         
     def start_processing(self):
-        self.ui.groupBox_3.setEnabled(False)
+        self.ui.ServerControlGroup.setEnabled(False)
         try:
             self.falcon.graph_start()
         except:
             QtGui.QMessageBox.warning(self, 'Error', 'Error starting graph processing')
-        self.ui.groupBox_3.setEnabled(True)
+        self.ui.ServerControlGroup.setEnabled(True)
     
     def stop_processing(self):
-        self.ui.groupBox_3.setEnabled(False)
+        self.ui.ServerControlGroup.setEnabled(False)
         try:
             self.falcon.graph_stop()
         except:
             QtGui.QMessageBox.warning(self, 'Error', 'Error stopping graph processing')
-        self.ui.groupBox_3.setEnabled(True)
+        self.ui.ServerControlGroup.setEnabled(True)
         
     def quit_falcon_server(self):
-        self.ui.groupBox_3.setEnabled(False)
+        self.ui.ServerControlGroup.setEnabled(False)
         try:
             self.falcon.server_quit()
         except:
             QtGui.QMessageBox.warning(self, 'Error', 'Error quitting falcon server')
-        self.ui.groupBox_3.setEnabled(True)
+        self.ui.ServerControlGroup.setEnabled(True)
 
 def main(app):
-    window = FalconClientWindow()
+    
+    parser = argparse.ArgumentParser(description='Simple Falcon client')
+    parser.add_argument('--ip', default='localhost', help='Falcon server ip-address')
+    parser.add_argument('--port', default=5555, help='Falcon server command port')
+    parser.add_argument('--log', default=5556, help='Falcon server cloud logging port')
+    
+    args = parser.parse_args()
+    
+    window = FalconClientWindow( address=args.ip, port=args.port, logport=args.log )
     window.show()
     return app.exec_()
     
 
 app = QApplication(sys.argv)
+app.setStyle('cleanlooks')
 sys.exit(main(app))

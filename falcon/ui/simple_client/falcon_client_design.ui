@@ -6,77 +6,487 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>1000</width>
+    <height>700</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QVBoxLayout" name="verticalLayout_3">
-    <item>
-     <widget class="QGroupBox" name="groupBox_3">
-      <property name="title">
-       <string>Server Control</string>
-      </property>
-      <layout class="QHBoxLayout" name="horizontalLayout">
-       <item>
-        <widget class="QPushButton" name="startButton">
-         <property name="text">
-          <string>Start Processing</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="stopButton">
-         <property name="text">
-          <string>Stop Processing</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="quitButton">
-         <property name="text">
-          <string>Quit Falcon Server</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </widget>
-    </item>
+   <layout class="QHBoxLayout" name="horizontalLayout_3">
     <item>
      <widget class="QSplitter" name="splitter">
       <property name="orientation">
-       <enum>Qt::Vertical</enum>
+       <enum>Qt::Horizontal</enum>
       </property>
-      <widget class="QGroupBox" name="groupBox">
-       <property name="title">
-        <string>Falcon messages</string>
-       </property>
-       <layout class="QVBoxLayout" name="verticalLayout">
+      <widget class="QWidget" name="widget" native="true">
+       <layout class="QVBoxLayout" name="verticalLayout_2">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
         <item>
-         <widget class="QTextEdit" name="textEdit_2">
-          <property name="readOnly">
-           <bool>true</bool>
+         <widget class="QGroupBox" name="ServerControlGroup">
+          <property name="title">
+           <string>Server Control</string>
           </property>
+          <layout class="QHBoxLayout" name="horizontalLayout">
+           <item>
+            <widget class="QPushButton" name="startButton">
+             <property name="text">
+              <string>Start Processing</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="stopButton">
+             <property name="text">
+              <string>Stop Processing</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="quitButton">
+             <property name="text">
+              <string>Quit Falcon Server</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="horizontalSpacer">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="MessagesGroup">
+          <property name="title">
+           <string>Falcon messages</string>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout">
+           <item>
+            <widget class="QWidget" name="widget_5" native="true">
+             <layout class="QHBoxLayout" name="horizontalLayout_2">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QWidget" name="widget_3" native="true">
+                <layout class="QVBoxLayout" name="verticalLayout_4">
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QGroupBox" name="FilterByTypeGroup">
+                   <property name="title">
+                    <string>Filter by Message Type</string>
+                   </property>
+                   <layout class="QGridLayout" name="gridLayout_2">
+                    <item row="0" column="0">
+                     <widget class="QCheckBox" name="info_filter">
+                      <property name="text">
+                       <string>info</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="2">
+                     <widget class="QCheckBox" name="error_filter">
+                      <property name="text">
+                       <string>warning/error</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="1">
+                     <widget class="QCheckBox" name="debug_filter">
+                      <property name="text">
+                       <string>debug</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="0" column="1">
+                     <widget class="QCheckBox" name="state_filter">
+                      <property name="text">
+                       <string>state</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="0">
+                     <widget class="QCheckBox" name="event_filter">
+                      <property name="text">
+                       <string>event</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="0" column="2">
+                     <widget class="QCheckBox" name="update_filter">
+                      <property name="text">
+                       <string>update</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QGroupBox" name="FilterByPropertyGroup">
+                   <property name="title">
+                    <string>Filter by Message Properties</string>
+                   </property>
+                   <layout class="QGridLayout" name="gridLayout">
+                    <item row="6" column="0">
+                     <widget class="QCheckBox" name="where_filter">
+                      <property name="text">
+                       <string>where</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="0">
+                     <widget class="QCheckBox" name="when_from_filter">
+                      <property name="text">
+                       <string>from</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="6" column="1">
+                     <widget class="QLineEdit" name="where"/>
+                    </item>
+                    <item row="1" column="1">
+                     <widget class="QLineEdit" name="what">
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="0">
+                     <widget class="QCheckBox" name="what_filter">
+                      <property name="text">
+                       <string>what</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="4" column="0">
+                     <widget class="QCheckBox" name="when_to_filter">
+                      <property name="text">
+                       <string>to</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="2">
+                     <widget class="QTimeEdit" name="when_from_time">
+                      <property name="displayFormat">
+                       <string>HH:mm:ss</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="1">
+                     <widget class="QDateEdit" name="when_from_date">
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="displayFormat">
+                       <string>dd/MM/yy</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="4" column="2">
+                     <widget class="QTimeEdit" name="when_to_time">
+                      <property name="displayFormat">
+                       <string>HH:mm:ss</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="4" column="1">
+                     <widget class="QDateEdit" name="when_to_date">
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="displayFormat">
+                       <string>dd/MM/yy</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="2">
+                     <widget class="QCheckBox" name="what_regex">
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="text">
+                       <string>regex</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="6" column="2">
+                     <widget class="QCheckBox" name="where_regex">
+                      <property name="text">
+                       <string>regex</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWidget" name="widget_4" native="true">
+                <layout class="QVBoxLayout" name="verticalLayout_5">
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QPushButton" name="applyFilters">
+                   <property name="text">
+                    <string>Apply Filters</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="revertFilters">
+                   <property name="text">
+                    <string>Revert Filters</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="verticalSpacer">
+                   <property name="orientation">
+                    <enum>Qt::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>20</width>
+                     <height>40</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="clearMessages">
+                   <property name="text">
+                    <string>Clear Messages</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTextEdit" name="messages">
+             <property name="documentTitle">
+              <string/>
+             </property>
+             <property name="readOnly">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+          <zorder>messages</zorder>
+          <zorder>widget_5</zorder>
          </widget>
         </item>
        </layout>
       </widget>
-      <widget class="QGroupBox" name="groupBox_2">
+      <widget class="QGroupBox" name="GraphGroup">
        <property name="title">
-        <string>Debug messages</string>
+        <string>Processing Graph</string>
        </property>
-       <layout class="QVBoxLayout" name="verticalLayout_2">
+       <layout class="QVBoxLayout" name="verticalLayout_3">
         <item>
-         <widget class="QTextEdit" name="textEdit">
-          <property name="documentTitle">
-           <string/>
+         <widget class="QWidget" name="widget_2" native="true">
+          <layout class="QHBoxLayout" name="horizontalLayout_6">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <spacer name="horizontalSpacer_2">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QPushButton" name="refreshGraph">
+             <property name="text">
+              <string>Refresh Graph</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="groupBox">
+          <property name="title">
+           <string>Filter Graph Elements</string>
           </property>
-          <property name="readOnly">
+          <layout class="QGridLayout" name="gridLayout_3">
+           <item row="0" column="2">
+            <widget class="QCheckBox" name="graph_options_filter">
+             <property name="text">
+              <string>options</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QCheckBox" name="graph_outputs_filter">
+             <property name="text">
+              <string>outputs</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="0">
+            <widget class="QCheckBox" name="graph_inputs_filter">
+             <property name="text">
+              <string>inputs</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QCheckBox" name="graph_states_filter">
+             <property name="text">
+              <string>states</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QCheckBox" name="graph_methods_filter">
+             <property name="text">
+              <string>methods</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTreeWidget" name="graphTree">
+          <property name="indentation">
+           <number>10</number>
+          </property>
+          <property name="uniformRowHeights">
            <bool>true</bool>
           </property>
+          <property name="sortingEnabled">
+           <bool>true</bool>
+          </property>
+          <property name="allColumnsShowFocus">
+           <bool>false</bool>
+          </property>
+          <attribute name="headerVisible">
+           <bool>true</bool>
+          </attribute>
+          <attribute name="headerCascadingSectionResizes">
+           <bool>true</bool>
+          </attribute>
+          <attribute name="headerDefaultSectionSize">
+           <number>180</number>
+          </attribute>
+          <attribute name="headerHighlightSections">
+           <bool>false</bool>
+          </attribute>
+          <attribute name="headerMinimumSectionSize">
+           <number>50</number>
+          </attribute>
+          <attribute name="headerShowSortIndicator" stdset="0">
+           <bool>true</bool>
+          </attribute>
+          <attribute name="headerStretchLastSection">
+           <bool>true</bool>
+          </attribute>
+          <column>
+           <property name="text">
+            <string>Key</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Value</string>
+           </property>
+          </column>
          </widget>
         </item>
        </layout>
@@ -90,7 +500,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>800</width>
+     <width>1000</width>
      <height>20</height>
     </rect>
    </property>
@@ -147,10 +557,465 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>revertFilters</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>revert_filters()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>719</x>
+     <y>417</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>applyFilters</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>apply_filters()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>857</x>
+     <y>417</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>clearMessages</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>clear_messages()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>788</x>
+     <y>525</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>info_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>692</x>
+     <y>180</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>what_regex</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>887</x>
+     <y>277</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>when_to_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>686</x>
+     <y>336</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>when_from_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>686</x>
+     <y>306</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>where_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>686</x>
+     <y>366</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>what_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>686</x>
+     <y>277</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>error_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>867</x>
+     <y>207</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>debug_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>771</x>
+     <y>207</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>event_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>692</x>
+     <y>207</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>update_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>867</x>
+     <y>180</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>state_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>771</x>
+     <y>180</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>where_regex</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>887</x>
+     <y>366</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>where</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>786</x>
+     <y>366</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>what</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>786</x>
+     <y>277</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>when_to_time</sender>
+   <signal>timeChanged(QTime)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>887</x>
+     <y>336</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>when_to_date</sender>
+   <signal>dateChanged(QDate)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>786</x>
+     <y>336</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>335</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>when_from_time</sender>
+   <signal>timeChanged(QTime)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>887</x>
+     <y>306</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>when_from_date</sender>
+   <signal>dateChanged(QDate)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>786</x>
+     <y>306</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>refreshGraph</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>refresh_graph()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>719</x>
+     <y>70</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>335</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>graph_inputs_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>graph_filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>667</x>
+     <y>128</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>335</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>graph_methods_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>graph_filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>774</x>
+     <y>155</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>335</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>graph_states_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>graph_filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>667</x>
+     <y>155</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>335</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>graph_options_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>graph_filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>880</x>
+     <y>128</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>335</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>graph_outputs_filter</sender>
+   <signal>stateChanged(int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>graph_filter_changed()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>774</x>
+     <y>128</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>335</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>graphTree</sender>
+   <signal>itemChanged(QTreeWidgetItem*,int)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>state_changed(QTreeWidgetItem*,int)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>774</x>
+     <y>406</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>481</x>
+     <y>335</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>start_processing()</slot>
   <slot>stop_processing()</slot>
   <slot>quit_falcon_server()</slot>
+  <slot>revert_filters()</slot>
+  <slot>apply_filters()</slot>
+  <slot>clear_messages()</slot>
+  <slot>filter_changed()</slot>
+  <slot>refresh_graph()</slot>
+  <slot>graph_filter_changed()</slot>
+  <slot>state_changed(QTreeWidgetItem*,int)</slot>
  </slots>
 </ui>
