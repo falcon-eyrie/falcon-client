@@ -1,5 +1,5 @@
 from PyQt4 import QtGui
-from PyQt4.QtGui import QApplication, QMainWindow, QStyledItemDelegate
+from PyQt4.QtGui import QApplication, QMainWindow, QStyledItemDelegate, QDialog
 from PyQt4.QtCore import QThread, pyqtSignal, pyqtSlot, Qt, QCoreApplication
 
 import sys
@@ -9,8 +9,45 @@ import argparse
 import enum
 
 from falcon_client_design import Ui_MainWindow
+from custom_graph import Ui_Dialog
 
-from falcon.falcon_server import Falcon, FalconEvents
+from falcon.falcon_server import Falcon, FalconEvents, FalconError
+
+import fklab.utilities.yaml as yaml
+
+class CustomGraphDialog(QDialog):
+    def __init__(self,**kwargs):
+        QDialog.__init__(self,**kwargs)
+        
+        #1. set up the user interface from Designer
+        self.ui = Ui_Dialog()
+        self.ui.setupUi(self)
+        
+    def load_graph(self):
+        # ask for file
+        d = str(QtGui.QFileDialog.getOpenFileName( parent=self, caption="Open", filter="Graph definition (*.yaml)" ))
+        
+        if len(d)>0:
+            
+            import fklab.utilities.yaml as yaml
+            
+            with open(d,'r') as fid:
+                #g = yaml.load( fid )
+                g = fid.read()
+            
+            self.ui.plainTextEdit.setPlainText( g )
+    
+    def save_graph(self):
+        # ask for file
+        d = str(QtGui.QFileDialog.getSaveFileName( parent=self, caption="Save as", filter="Graph definition (*.yaml)" ))
+        
+        if len(d)>0:
+            
+            with open(d, 'w') as fid:
+                fid.write( self.ui.plainTextEdit.toPlainText() )
+            
+        # QtGui.QMessageBox.warning(self, "Error", "Error saving graph definition: " + e.message )
+          
 
 def _local_match( target, expr, use_regex=False ):
     
@@ -245,6 +282,9 @@ class FalconClientWindow(QMainWindow):
             QtGui.QMessageBox.warning(self, 'Error', 'Could not get graph definition. Falcon server may be unavailable.')
             return
         
+        if g is None or len(g)==0:
+            return
+        
         for p,data in g['processors'].iteritems():
             top_item = QtGui.QTreeWidgetItem( None, [p, data['class']] )
             
@@ -277,7 +317,45 @@ class FalconClientWindow(QMainWindow):
                 states_item.setExpanded(True)
             
         self.graph_filter_changed()
-
+    
+    def destroy_graph(self):
+        try:
+            self.falcon.graph_destroy()
+        except FalconError as e:
+            QtGui.QMessageBox.warning(self, 'Error', 'Error destroying graph: ' + str(e))
+        finally:
+            self.refresh_graph()
+    
+    def upload_graph(self):
+        dlg = CustomGraphDialog(parent=self)
+        ok = dlg.exec_()
+        
+        if not bool(ok):
+            return
+        
+        g = str(dlg.ui.plainTextEdit.toPlainText())
+        g = yaml.load( g )
+        
+        try:
+            self.falcon.graph_build( g, replace=True )
+        except FalconError as e:
+            QtGui.QMessageBox.warning(self, 'Error', 'Error uploading graph: ' + str(e))
+        finally:
+            self.refresh_graph()
+    
+    def build_remote_graph(self):
+        
+        # ask for remote file name
+        g,ok = QtGui.QInputDialog.getText(self, 'Remote graph definition', 'path' )
+        
+        if bool(ok):
+            try:
+                self.falcon.graph_buildfile( g, replace=True )
+            except FalconError as e:
+                QtGui.QMessageBox.warning(self, 'Error', 'Error uploading graph: ' + str(e))
+            finally:
+                self.refresh_graph()
+    
     @pyqtSlot()
     def filter_changed(self):
         self.ui.revertFilters.setEnabled(True)

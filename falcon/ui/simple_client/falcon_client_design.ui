@@ -543,7 +543,7 @@
        <layout class="QVBoxLayout" name="verticalLayout_3">
         <item>
          <widget class="QWidget" name="widget_2" native="true">
-          <layout class="QHBoxLayout" name="horizontalLayout_6">
+          <layout class="QGridLayout" name="gridLayout_4">
            <property name="leftMargin">
             <number>0</number>
            </property>
@@ -556,7 +556,59 @@
            <property name="bottomMargin">
             <number>0</number>
            </property>
-           <item>
+           <item row="0" column="1">
+            <widget class="QPushButton" name="buildRemoteGraph">
+             <property name="toolTip">
+              <string>Build an existing server-side graph</string>
+             </property>
+             <property name="statusTip">
+              <string>Build an existing server-side graph</string>
+             </property>
+             <property name="text">
+              <string>Build Remote Graph</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QPushButton" name="uploadGraph">
+             <property name="toolTip">
+              <string>Upload a locally defined graph to server</string>
+             </property>
+             <property name="statusTip">
+              <string>Upload a locally defined graph to server</string>
+             </property>
+             <property name="text">
+              <string>Upload Graph</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QPushButton" name="destroyGraph">
+             <property name="toolTip">
+              <string>Destroy server-side graph</string>
+             </property>
+             <property name="statusTip">
+              <string>Destroy server-side graph</string>
+             </property>
+             <property name="text">
+              <string>Destroy Graph</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="2">
+            <widget class="QPushButton" name="refreshGraph">
+             <property name="toolTip">
+              <string>Download graph definition from server</string>
+             </property>
+             <property name="statusTip">
+              <string>Download graph definition from server</string>
+             </property>
+             <property name="text">
+              <string>Refresh Graph</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="0">
             <spacer name="horizontalSpacer_2">
              <property name="orientation">
               <enum>Qt::Horizontal</enum>
@@ -568,19 +620,6 @@
               </size>
              </property>
             </spacer>
-           </item>
-           <item>
-            <widget class="QPushButton" name="refreshGraph">
-             <property name="toolTip">
-              <string>Request graph definition from falcon server.</string>
-             </property>
-             <property name="statusTip">
-              <string>Request graph definition from falcon server.</string>
-             </property>
-             <property name="text">
-              <string>Refresh Graph</string>
-             </property>
-            </widget>
            </item>
           </layout>
          </widget>
@@ -1222,6 +1261,54 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>buildRemoteGraph</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>build_remote_graph()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>814</x>
+     <y>70</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>499</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>destroyGraph</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>destroy_graph()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>814</x>
+     <y>99</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>499</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>uploadGraph</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>upload_graph()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>931</x>
+     <y>70</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>499</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>start_processing()</slot>
@@ -1234,5 +1321,8 @@
   <slot>refresh_graph()</slot>
   <slot>graph_filter_changed()</slot>
   <slot>state_changed(QTreeWidgetItem*,int)</slot>
+  <slot>upload_graph()</slot>
+  <slot>destroy_graph()</slot>
+  <slot>build_remote_graph()</slot>
  </slots>
 </ui>
