@@ -1,6 +1,6 @@
 from PyQt4 import QtGui
 from PyQt4.QtGui import QApplication, QMainWindow, QStyledItemDelegate
-from PyQt4.QtCore import QThread, pyqtSignal, pyqtSlot, Qt
+from PyQt4.QtCore import QThread, pyqtSignal, pyqtSlot, Qt, QCoreApplication
 
 import sys
 import datetime
@@ -234,6 +234,7 @@ class FalconClientWindow(QMainWindow):
         try:
             g = self.falcon.graph_definition()            
         except:
+            QtGui.QMessageBox.warning(self, 'Error', 'Could not get graph definition. Falcon server may be unavailable.')
             return
         
         for p,data in g['processors'].iteritems():
@@ -355,20 +356,48 @@ class FalconClientWindow(QMainWindow):
             QtGui.QMessageBox.warning(self, 'Error', 'Error quitting falcon server')
         self.ui.ServerControlGroup.setEnabled(True)
 
-def main(app):
+
+import multiprocessing
+
+def run_ui( mainwindow, *args, **kwargs):
     
-    parser = argparse.ArgumentParser(description='Simple Falcon client')
+    import sys
+    
+    app = QApplication(sys.argv)
+    app.setStyle('cleanlooks')
+    
+    window = mainwindow( *args, **kwargs )
+    window.show()
+    
+    ret = app.exec_()
+    
+    try:
+        ret = window.__retrieve_result__()
+    except AttributeError:
+        pass
+    
+    return ret
+
+class UiExecutor:
+    def __init__(self, ui):
+        self._ui = ui
+    
+    def __call__(self, *args, **kwargs):
+        return run_ui(self._ui, *args, **kwargs)
+    
+    def async(self, *args, **kwargs):
+        pool = multiprocessing.Pool(processes=1)
+        return pool.apply_async( run_ui, args=(self._ui,)+args, kwds=kwargs, callback=None )
+
+client = UiExecutor( FalconClientWindow )
+
+if __name__ == "__main__":
+    
+    parser = argparse.ArgumentParser(description='Simple Falcon client', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--ip', default='localhost', help='Falcon server ip-address')
     parser.add_argument('--port', default=5555, help='Falcon server command port')
     parser.add_argument('--log', default=5556, help='Falcon server cloud logging port')
     
     args = parser.parse_args()
-    
-    window = FalconClientWindow( address=args.ip, port=args.port, logport=args.log )
-    window.show()
-    return app.exec_()
-    
 
-app = QApplication(sys.argv)
-app.setStyle('cleanlooks')
-sys.exit(main(app))
+    sys.exit( client( address=args.ip, port=args.port, logport=args.log) )
