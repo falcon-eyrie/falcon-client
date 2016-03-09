@@ -73,4 +73,4 @@ class Ui_Dialog(object):
         self.loadGraph.setText(_translate("Dialog", "Load", None))
         self.saveGraph.setText(_translate("Dialog", "Save", None))
 
-from falcon_clients.ui.pyqt.yamleditor import YamlEditor
+from falcon_clients.server_control.ui.pyqt.yamleditor import YamlEditor
