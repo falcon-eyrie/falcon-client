@@ -5,6 +5,15 @@ from weakref import WeakSet, WeakKeyDictionary
 import zmq  
 import fklab.utilities.yaml as yaml
 
+class FalconError(StandardError):
+    pass
+
+class FalconConnectionError(FalconError):
+    pass
+
+class FalconRequestError(FalconError):
+    pass
+
 class Falcon:
     
     def __init__(self, address='localhost', port=5555, context=None):
@@ -52,7 +61,7 @@ class Falcon:
             reply = self._request_socket.recv_multipart()
         else:
             self._disconnect()
-            raise Exception('Falcon is not online.')
+            raise FalconConnectionError('Falcon is not online.')
         
         return reply
     
@@ -84,10 +93,7 @@ class Falcon:
             reply = self.request('heart', timeout=500)
         except:
             return False
-        
-        #if reply[0] != 'beat':
-        #    return False
-        
+       
         return True
     
     @property
@@ -104,7 +110,7 @@ class Falcon:
     def server_quit(self):
         reply = self.request('quit')
         if reply[0]!='OK':
-            raise Exception(reply[1])
+            raise FalconRequestError(reply[1])
     
     def server_test(self, enable=None):
         if enable is None:
@@ -113,24 +119,40 @@ class Falcon:
             reply = self.request('test', str(enable).lower())
         
         if reply[0]!='OK':
-            raise exception(reply[1])
+            raise FalconRequestError(reply[1])
             
         reply = self.server_info()
         return reply['default_test_flag']
     
     def graph_build(self, graph, replace=False):
-        pass
+        
+        if replace:
+            # make sure to destroy any existing graph
+            # this will still raise an exception if a graph is running
+            self.graph_destroy()
+        
+        reply = self.request('graph','build', yaml.dump(graph))
+        if reply[0]!='OK':
+            raise FalconRequestError(reply[1])
     
     def graph_buildfile(self, filename, replace=False):
-        pass
-    
+        
+        if replace:
+            # make sure to destroy any existing graph
+            # this will still raise an exception if a graph is running
+            self.graph_destroy()
+        
+        reply = self.request('graph','buildfile', str(filename))
+        if reply[0]!='OK':
+            raise FalconRequestError(reply[1])
+            
     def graph_state(self):
         return self.request('graph','state')[0]
     
     def graph_destroy(self):
         reply = self.request('graph','destroy')
         if reply[0]!='OK':
-            raise Exception(reply[1])
+            raise FalconRequestError(reply[1])
     
     def graph_start(self, run_env='', destination='', source='', test=None):
         command = 'start'
@@ -138,12 +160,12 @@ class Falcon:
             command = 'test'
         reply = self.request('graph',command,str(run_env),str(destination),str(source))
         if reply[0]!='OK':
-            raise Exception(reply[1])
+            raise FalconRequestError(reply[1])
     
     def graph_stop(self):
         reply = self.request('graph','stop')
         if reply[0]!='OK':
-            raise Exception(reply[1])
+            raise FalconRequestError(reply[1])
         
     def graph_definition(self):
         reply = self.request('graph','yaml')
