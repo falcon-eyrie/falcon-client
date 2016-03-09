@@ -11,7 +11,7 @@ import enum
 from falcon_client_design import Ui_MainWindow
 from custom_graph import Ui_Dialog
 
-from falcon.falcon_server import Falcon, FalconEvents, FalconError
+from falcon_clients.falcon_server import Falcon, FalconEvents, FalconError
 
 import fklab.utilities.yaml as yaml
 
