@@ -1,6 +1,6 @@
 from PyQt4 import QtGui
 from PyQt4.QtGui import QApplication, QMainWindow, QStyledItemDelegate
-from PyQt4.QtCore import QThread, pyqtSignal, pyqtSlot, Qt
+from PyQt4.QtCore import QThread, pyqtSignal, pyqtSlot, Qt, QCoreApplication
 
 import sys
 import datetime
@@ -23,14 +23,22 @@ GraphInfoType = enum.Enum('GraphInfoType', 'inputs outputs states methods option
 
 def dict2subtree( d, parent=None, type=0, editable=False):
     
+    can_edit = editable
+    
     for k,v in d.iteritems():
+        
+        if isinstance(editable,dict):
+            can_edit = editable.get(k,False)
+        
         if isinstance(v,dict):
             parent = QtGui.QTreeWidgetItem( parent, [k, ''], type )
-            dict2subtree( v, parent, type )
+            dict2subtree( v, parent, type, can_edit )
         else:
             item = QtGui.QTreeWidgetItem( parent, [k, str(v)], type )
-            if editable:
+            if can_edit:
                 item.setFlags(item.flags() | Qt.ItemIsEditable)
+                item.setForeground( 0, QtGui.QBrush( Qt.darkGreen ) )
+                item.setForeground( 1, QtGui.QBrush( Qt.darkGreen ) )
 
 class NoEditDelegate(QStyledItemDelegate):
     def createEditor(self, *args):
@@ -234,6 +242,7 @@ class FalconClientWindow(QMainWindow):
         try:
             g = self.falcon.graph_definition()            
         except:
+            QtGui.QMessageBox.warning(self, 'Error', 'Could not get graph definition. Falcon server may be unavailable.')
             return
         
         for p,data in g['processors'].iteritems():
@@ -242,15 +251,17 @@ class FalconClientWindow(QMainWindow):
             if 'inports' in data:
                 child_item = QtGui.QTreeWidgetItem( top_item, ['input ports', ''], GraphInfoType['inputs'].value )
                 dict2subtree( data['inports'], child_item, GraphInfoType['inputs'].value )
-            
+                
             if 'outports' in data:
                 child_item = QtGui.QTreeWidgetItem( top_item, ['output ports', ''], GraphInfoType['outputs'].value )
                 dict2subtree( data['outports'], child_item, GraphInfoType['outputs'].value )
             
             if 'states' in data:
-                child_item = QtGui.QTreeWidgetItem( top_item, ['states', ''], GraphInfoType['states'].value )
-                dict2subtree( data['states'], child_item, GraphInfoType['states'].value, True )
-            
+                state_data = { k:v['value'] for k,v in data['states'].iteritems() }
+                editable = { k:v['permission']=='write' for k,v in data['states'].iteritems() }
+                states_item = QtGui.QTreeWidgetItem( top_item, ['states', ''], GraphInfoType['states'].value )
+                dict2subtree( state_data, states_item, GraphInfoType['states'].value, editable )
+                
             if 'methods' in data:
                 child_item = QtGui.QTreeWidgetItem( top_item, ['methods', ''], GraphInfoType['methods'].value )
                 dict2subtree( data['methods'], child_item, GraphInfoType['methods'].value )
@@ -260,7 +271,11 @@ class FalconClientWindow(QMainWindow):
                 dict2subtree( data['options'], child_item, GraphInfoType['options'].value )
             
             self.ui.graphTree.addTopLevelItem( top_item )
-        
+            top_item.setExpanded(True)
+            
+            if 'states' in data:
+                states_item.setExpanded(True)
+            
         self.graph_filter_changed()
 
     @pyqtSlot()
@@ -355,20 +370,48 @@ class FalconClientWindow(QMainWindow):
             QtGui.QMessageBox.warning(self, 'Error', 'Error quitting falcon server')
         self.ui.ServerControlGroup.setEnabled(True)
 
-def main(app):
+
+import multiprocessing
+
+def run_ui( mainwindow, *args, **kwargs):
     
-    parser = argparse.ArgumentParser(description='Simple Falcon client')
+    import sys
+    
+    app = QApplication(sys.argv)
+    app.setStyle('cleanlooks')
+    
+    window = mainwindow( *args, **kwargs )
+    window.show()
+    
+    ret = app.exec_()
+    
+    try:
+        ret = window.__retrieve_result__()
+    except AttributeError:
+        pass
+    
+    return ret
+
+class UiExecutor:
+    def __init__(self, ui):
+        self._ui = ui
+    
+    def __call__(self, *args, **kwargs):
+        return run_ui(self._ui, *args, **kwargs)
+    
+    def async(self, *args, **kwargs):
+        pool = multiprocessing.Pool(processes=1)
+        return pool.apply_async( run_ui, args=(self._ui,)+args, kwds=kwargs, callback=None )
+
+client = UiExecutor( FalconClientWindow )
+
+if __name__ == "__main__":
+    
+    parser = argparse.ArgumentParser(description='Simple Falcon client', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--ip', default='localhost', help='Falcon server ip-address')
     parser.add_argument('--port', default=5555, help='Falcon server command port')
     parser.add_argument('--log', default=5556, help='Falcon server cloud logging port')
     
     args = parser.parse_args()
-    
-    window = FalconClientWindow( address=args.ip, port=args.port, logport=args.log )
-    window.show()
-    return app.exec_()
-    
 
-app = QApplication(sys.argv)
-app.setStyle('cleanlooks')
-sys.exit(main(app))
+    sys.exit( client( address=args.ip, port=args.port, logport=args.log) )

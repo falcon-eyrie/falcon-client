@@ -42,6 +42,12 @@
           <layout class="QHBoxLayout" name="horizontalLayout">
            <item>
             <widget class="QPushButton" name="startButton">
+             <property name="toolTip">
+              <string>Instruct falcon to start processing.</string>
+             </property>
+             <property name="statusTip">
+              <string>Instruct falcon to start processing.</string>
+             </property>
              <property name="text">
               <string>Start Processing</string>
              </property>
@@ -49,6 +55,12 @@
            </item>
            <item>
             <widget class="QPushButton" name="stopButton">
+             <property name="toolTip">
+              <string>Instruct falcon to stop processing.</string>
+             </property>
+             <property name="statusTip">
+              <string>Instruct falcon to stop processing.</string>
+             </property>
              <property name="text">
               <string>Stop Processing</string>
              </property>
@@ -56,6 +68,12 @@
            </item>
            <item>
             <widget class="QPushButton" name="quitButton">
+             <property name="toolTip">
+              <string>Instruct falcon to quit.</string>
+             </property>
+             <property name="statusTip">
+              <string>Instruct falcon to quit.</string>
+             </property>
              <property name="text">
               <string>Quit Falcon Server</string>
              </property>
@@ -121,6 +139,12 @@
                    <layout class="QGridLayout" name="gridLayout_2">
                     <item row="0" column="0">
                      <widget class="QCheckBox" name="info_filter">
+                      <property name="toolTip">
+                       <string>Display/hide info messages.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Display/hide info messages.</string>
+                      </property>
                       <property name="text">
                        <string>info</string>
                       </property>
@@ -128,6 +152,12 @@
                     </item>
                     <item row="1" column="2">
                      <widget class="QCheckBox" name="error_filter">
+                      <property name="toolTip">
+                       <string>Display/hide error and warning messages.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Display/hide error and warning messages.</string>
+                      </property>
                       <property name="text">
                        <string>warning/error</string>
                       </property>
@@ -135,6 +165,12 @@
                     </item>
                     <item row="1" column="1">
                      <widget class="QCheckBox" name="debug_filter">
+                      <property name="toolTip">
+                       <string>Display/hide debug messages.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Display/hide debug messages.</string>
+                      </property>
                       <property name="text">
                        <string>debug</string>
                       </property>
@@ -142,6 +178,12 @@
                     </item>
                     <item row="0" column="1">
                      <widget class="QCheckBox" name="state_filter">
+                      <property name="toolTip">
+                       <string>Display/hide state messages.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Display/hide state messages.</string>
+                      </property>
                       <property name="text">
                        <string>state</string>
                       </property>
@@ -149,6 +191,12 @@
                     </item>
                     <item row="1" column="0">
                      <widget class="QCheckBox" name="event_filter">
+                      <property name="toolTip">
+                       <string>Display/hide event messages.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Display/hide event messages.</string>
+                      </property>
                       <property name="text">
                        <string>event</string>
                       </property>
@@ -156,6 +204,12 @@
                     </item>
                     <item row="0" column="2">
                      <widget class="QCheckBox" name="update_filter">
+                      <property name="toolTip">
+                       <string>Display/hide update messages.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Display/hide update messages.</string>
+                      </property>
                       <property name="text">
                        <string>update</string>
                       </property>
@@ -172,6 +226,15 @@
                    <layout class="QGridLayout" name="gridLayout">
                     <item row="6" column="0">
                      <widget class="QCheckBox" name="where_filter">
+                      <property name="toolTip">
+                       <string>Enable message filtering by where in source code message was generated.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Enable message filtering by where in source code message was generated.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;where&amp;quot; filter is enabled, then messages are only displayed if the target text is found in the source code location where the message was generated (generally only availble for debug messages). If the &amp;quot;regex&amp;quot; option is enabled, then the target text is treated as a regular expression.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="text">
                        <string>where</string>
                       </property>
@@ -179,13 +242,32 @@
                     </item>
                     <item row="3" column="0">
                      <widget class="QCheckBox" name="when_from_filter">
+                      <property name="toolTip">
+                       <string>Enable message filtering by message timestamp.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Enable message filtering by message timestamp.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;from&amp;quot; filter is enabled, then messages are only displayed if the the message timestamp is past the specified date and time.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="text">
                        <string>from</string>
                       </property>
                      </widget>
                     </item>
                     <item row="6" column="1">
-                     <widget class="QLineEdit" name="where"/>
+                     <widget class="QLineEdit" name="where">
+                      <property name="toolTip">
+                       <string>Search string or regular expression.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Search string or regular expression.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;where&amp;quot; filter is enabled, then messages are only displayed if the target text is found in the source code location where the message was generated (generally only availble for debug messages). If the &amp;quot;regex&amp;quot; option is enabled, then the target text is treated as a regular expression.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
+                     </widget>
                     </item>
                     <item row="1" column="1">
                      <widget class="QLineEdit" name="what">
@@ -201,10 +283,28 @@
                         <height>0</height>
                        </size>
                       </property>
+                      <property name="toolTip">
+                       <string>Search string or regular expression.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Search string or regular expression.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;what&amp;quot; filter is enabled, then messages are only displayed if the target text is found in the message content. If the &amp;quot;regex&amp;quot; option is enabled, then the target text is treated as a regular expression.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                      </widget>
                     </item>
                     <item row="1" column="0">
                      <widget class="QCheckBox" name="what_filter">
+                      <property name="toolTip">
+                       <string>Enable message filtering by message content.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Enable message filtering by message content.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;what&amp;quot; filter is enabled, then messages are only displayed if the target text is found in the message content. If the &amp;quot;regex&amp;quot; option is enabled, then the target text is treated as a regular expression.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="text">
                        <string>what</string>
                       </property>
@@ -212,6 +312,15 @@
                     </item>
                     <item row="4" column="0">
                      <widget class="QCheckBox" name="when_to_filter">
+                      <property name="toolTip">
+                       <string>Enable message filtering by message timestamp.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Enable message filtering by message timestamp.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;to&amp;quot; filter is enabled, then messages are only displayed if the the message timestamp is prior to the specified date and time.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="text">
                        <string>to</string>
                       </property>
@@ -219,6 +328,15 @@
                     </item>
                     <item row="3" column="2">
                      <widget class="QTimeEdit" name="when_from_time">
+                      <property name="toolTip">
+                       <string>Start time for message filtering.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Start time for message filtering.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;from&amp;quot; filter is enabled, then messages are only displayed if the the message timestamp is past the specified date and time.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="displayFormat">
                        <string>HH:mm:ss</string>
                       </property>
@@ -232,6 +350,15 @@
                         <verstretch>0</verstretch>
                        </sizepolicy>
                       </property>
+                      <property name="toolTip">
+                       <string>Start date for message filtering.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Start date for message filtering.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;from&amp;quot; filter is enabled, then messages are only displayed if the the message timestamp is past the specified date and time.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="displayFormat">
                        <string>dd/MM/yy</string>
                       </property>
@@ -239,6 +366,15 @@
                     </item>
                     <item row="4" column="2">
                      <widget class="QTimeEdit" name="when_to_time">
+                      <property name="toolTip">
+                       <string>End time for message filtering.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>End time for message filtering.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;to&amp;quot; filter is enabled, then messages are only displayed if the the message timestamp is prior to the specified date and time.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="displayFormat">
                        <string>HH:mm:ss</string>
                       </property>
@@ -251,6 +387,15 @@
                         <horstretch>0</horstretch>
                         <verstretch>0</verstretch>
                        </sizepolicy>
+                      </property>
+                      <property name="toolTip">
+                       <string>End date for message filtering.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>End date for message filtering.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;to&amp;quot; filter is enabled, then messages are only displayed if the the message timestamp is prior to the specified date and time.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                       </property>
                       <property name="displayFormat">
                        <string>dd/MM/yy</string>
@@ -265,6 +410,15 @@
                         <verstretch>0</verstretch>
                        </sizepolicy>
                       </property>
+                      <property name="toolTip">
+                       <string>Select regular expression mode.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Select regular expression mode.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;what&amp;quot; filter is enabled, then messages are only displayed if the target text is found in the message content. If the &amp;quot;regex&amp;quot; option is enabled, then the target text is treated as a regular expression.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="text">
                        <string>regex</string>
                       </property>
@@ -272,6 +426,15 @@
                     </item>
                     <item row="6" column="2">
                      <widget class="QCheckBox" name="where_regex">
+                      <property name="toolTip">
+                       <string>Select regular expression mode.</string>
+                      </property>
+                      <property name="statusTip">
+                       <string>Select regular expression mode.</string>
+                      </property>
+                      <property name="whatsThis">
+                       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If the &amp;quot;where&amp;quot; filter is enabled, then messages are only displayed if the target text is found in the source code location where the message was generated (generally only availble for debug messages). If the &amp;quot;regex&amp;quot; option is enabled, then the target text is treated as a regular expression.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
                       <property name="text">
                        <string>regex</string>
                       </property>
@@ -300,6 +463,12 @@
                  </property>
                  <item>
                   <widget class="QPushButton" name="applyFilters">
+                   <property name="toolTip">
+                    <string>Apply filters to all received messages.</string>
+                   </property>
+                   <property name="statusTip">
+                    <string>Apply filters to all received messages.</string>
+                   </property>
                    <property name="text">
                     <string>Apply Filters</string>
                    </property>
@@ -307,6 +476,12 @@
                  </item>
                  <item>
                   <widget class="QPushButton" name="revertFilters">
+                   <property name="toolTip">
+                    <string>Undo changes to filter settings.</string>
+                   </property>
+                   <property name="statusTip">
+                    <string>Undo changes to filter settings.</string>
+                   </property>
                    <property name="text">
                     <string>Revert Filters</string>
                    </property>
@@ -327,6 +502,12 @@
                  </item>
                  <item>
                   <widget class="QPushButton" name="clearMessages">
+                   <property name="toolTip">
+                    <string>Clear history of all received messages.</string>
+                   </property>
+                   <property name="statusTip">
+                    <string>Clear history of all received messages.</string>
+                   </property>
                    <property name="text">
                     <string>Clear Messages</string>
                    </property>
@@ -390,6 +571,12 @@
            </item>
            <item>
             <widget class="QPushButton" name="refreshGraph">
+             <property name="toolTip">
+              <string>Request graph definition from falcon server.</string>
+             </property>
+             <property name="statusTip">
+              <string>Request graph definition from falcon server.</string>
+             </property>
              <property name="text">
               <string>Refresh Graph</string>
              </property>
@@ -406,6 +593,12 @@
           <layout class="QGridLayout" name="gridLayout_3">
            <item row="0" column="2">
             <widget class="QCheckBox" name="graph_options_filter">
+             <property name="toolTip">
+              <string>Display/hide processor options.</string>
+             </property>
+             <property name="statusTip">
+              <string>Display/hide processor options.</string>
+             </property>
              <property name="text">
               <string>options</string>
              </property>
@@ -413,6 +606,12 @@
            </item>
            <item row="0" column="1">
             <widget class="QCheckBox" name="graph_outputs_filter">
+             <property name="toolTip">
+              <string>Display/hide output port descriptions.</string>
+             </property>
+             <property name="statusTip">
+              <string>Display/hide output port descriptions.</string>
+             </property>
              <property name="text">
               <string>outputs</string>
              </property>
@@ -420,6 +619,12 @@
            </item>
            <item row="0" column="0">
             <widget class="QCheckBox" name="graph_inputs_filter">
+             <property name="toolTip">
+              <string>Display/hide input port descriptions.</string>
+             </property>
+             <property name="statusTip">
+              <string>Display/hide input port descriptions.</string>
+             </property>
              <property name="text">
               <string>inputs</string>
              </property>
@@ -427,6 +632,12 @@
            </item>
            <item row="1" column="0">
             <widget class="QCheckBox" name="graph_states_filter">
+             <property name="toolTip">
+              <string>Display/hide processor states.</string>
+             </property>
+             <property name="statusTip">
+              <string>Display/hide processor states.</string>
+             </property>
              <property name="text">
               <string>states</string>
              </property>
@@ -434,6 +645,12 @@
            </item>
            <item row="1" column="1">
             <widget class="QCheckBox" name="graph_methods_filter">
+             <property name="toolTip">
+              <string>Display/hide processor methods.</string>
+             </property>
+             <property name="statusTip">
+              <string>Display/hide processor methods.</string>
+             </property>
              <property name="text">
               <string>methods</string>
              </property>
