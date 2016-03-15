@@ -303,8 +303,7 @@ class FalconClientWindow(QMainWindow):
                 dict2subtree( state_data, states_item, GraphInfoType['states'].value, editable )
                 
             if 'methods' in data:
-                child_item = QtGui.QTreeWidgetItem( top_item, ['methods', ''], GraphInfoType['methods'].value )
-                dict2subtree( data['methods'], child_item, GraphInfoType['methods'].value )
+                dict2subtree( {'methods': data['methods']}, top_item, GraphInfoType['methods'].value )
             
             if 'options' in data:
                 child_item = QtGui.QTreeWidgetItem( top_item, ['options', ''], GraphInfoType['options'].value )
