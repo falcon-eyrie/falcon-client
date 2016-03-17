@@ -223,7 +223,7 @@ class FalconClientWindow(QMainWindow):
         if self.ui.update_filter.isChecked(): f.append('update')
         if self.ui.event_filter.isChecked(): f.append('event')
         if self.ui.debug_filter.isChecked(): f.append('debug')
-        if self.ui.error_filter.isChecked(): f.append('error')
+        if self.ui.error_filter.isChecked(): f.extend(['warning','error'])
         
         self._event_filter_type = f
         
