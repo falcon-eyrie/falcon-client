@@ -30,11 +30,11 @@ def plot_ripple_stats_live():
     
     for b in range(config.nbuffers):
         
-        line = matplotlib.lines.Line2D([0],[0],color='lightgray')
+        line = matplotlib.lines.Line2D([0],[0],color='green')
         hSignal.append( line )
         hAx.add_line( line )
         
-        line = matplotlib.lines.Line2D([0],[0],color='k')
+        line = matplotlib.lines.Line2D([0],[0],color='r')
         hThreshold.append( line )
         hAx.add_line( line )
         
