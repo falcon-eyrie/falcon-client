@@ -45,7 +45,7 @@ def plot_error_live( second_socket=True, second_address="tcp://localhost:7778"):
     plt.xlabel( " Time [s] ", fontsize=15, weight='bold' )
     plt.figtext(0.25, 0.96, "decoding_error", fontsize='xx-large',\
             color='blue', ha ='right', weight='bold')
-    plt.figtext(0.55, 0.96, "median decoding error Falcon", fontsize='xx-large',\
+    plt.figtext(0.7, 0.96, "median decoding error Falcon", fontsize='xx-large',\
         color='red', ha ='right', weight='bold')
     plt.figtext(1, 0.96, "median decoding error display", fontsize='xx-large',\
         color='black', ha ='right', weight='bold')
