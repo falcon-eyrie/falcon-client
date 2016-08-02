@@ -5,5 +5,10 @@ Created on Mon Mar  7 16:17:22 2016
 @author: davide
 """
 
-nbuffers = 1
-ylim = 40
+import numpy as np
+
+primary_address = "tcp://localhost:7777"
+
+time_history = 20 # [s]
+sampling_period = 0.04 # [s]
+ticks = np.linspace(0, 30, 5)

@@ -16,67 +16,80 @@ dt = np.dtype( [ ("stream",(np.uint16,1)), ("packet", np.uint64(1)),\
 finished = False
 
 def plot_behavior_live(): 
-    
-    global finished    
+    global finished
     
     context = zmq.Context()
-    socket = context.socket( zmq.SUB )
-    socket.setsockopt(zmq.SUBSCRIBE, "" )
-    socket.connect( "tcp://localhost:7777" )
+    socket1 = context.socket( zmq.SUB )
+    socket1.setsockopt(zmq.SUBSCRIBE, "" )
+    socket1.connect( config.primary_address )
     
-    # create axes for plotting
-    hAx = plt.axes();
+    clip_value = config.ticks[-1]
+    time_plot = np.arange( 0, config.time_history, config.sampling_period ) 
+    buffer_size = len( time_plot )
     
-    # create lists of line (one for each buffer)
-    hSpeed = []
-    
-    for b in range(config.nbuffers):
-        
-        line = matplotlib.lines.Line2D([0],[0],color='green')
-        hSpeed.append( line )
-        hAx.add_line( line )
-        
     # set fixed y-axis limits
-    plt.ylim([0, config.ylim]);
+    plt.ylim( [0, config.ticks[-1]] );
+    plt.xlim( config.time_history )
+    plt.yticks( config.ticks, weight='bold', fontsize=15 )
+    plt.xticks( weight='bold', fontsize=15 )
+    plt.ylabel( " Speed [cm/s] ", fontsize=25, weight='bold' )
+    plt.xlabel( " Time [s] ", fontsize=15, weight='bold' )
+    plt.figtext(0.25, 0.96, "speed", fontsize='xx-large',\
+            color='blue', ha ='right', weight='bold')
+#    plt.figtext(0.7, 0.96, "median decoding error Falcon", fontsize='xx-large',\
+#        color='red', ha ='right', weight='bold')
+#    plt.figtext(1, 0.96, "median decoding error display", fontsize='xx-large',\
+#        color='black', ha ='right', weight='bold')
     
     plt.ion()
     plt.show();
     
-    buffer_index=0
+    speed = np.zeros( buffer_size )
+#    median_error_from_network = np.zeros( buffer_size )
     
-    start_time = 0
+    # create axes and line for plotting
+    hAx = plt.axes();
+    hSpeed_line =\
+        matplotlib.lines.Line2D( time_plot, speed,color='b', linewidth=1.5)
+#    hMedianDecodingError_line =\
+#        matplotlib.lines.Line2D( time_plot, speed,color='k', linewidth=1.5) #horizontal line
+#    hMedianDecodingErrorFromNetwork_line =\
+#        matplotlib.lines.Line2D( time_plot, speed,color='r', linewidth=1.5)
+    hAx.add_line( hSpeed_line )
+#    hAx.add_line( hMedianDecodingError_line )
+#    if second_socket:
+#        hAx.add_line( hMedianDecodingErrorFromNetwork_line )
+    hAx.grid()
     
-    while (not finished):
-        
+    while ( not finished ):
         # get data
-        data = socket.recv()
-        data = np.frombuffer( data, dtype=dt )
+        data1 = socket1.recv()
+        data1 = np.frombuffer( data1, dtype=dt )
+#        if second_socket:
+#            data2 = socket2.recv()
+#            data2 = np.frombuffer( data2, dtype=dt )
         
-        #extract time
-        time = data['hardware_ts']/1e6 - start_time
-        
-        if ( start_time == 0 ):
-            start_time = time[0]
+        speed[1:] = speed[:-1]
+#        median_error_from_network[1:] = median_error_from_network[:-1]
+        if data1['speed'][0] < clip_value:
+            speed[0] = data1['speed'][0]
+        else:
+            speed[0] = clip_value
+#        if second_socket:
+#            if data2['scalar_data'][0] < clip_value:
+#                median_error_from_network[0] = data2['scalar_data'][0]
+#            else:
+#                median_error_from_network[0] = clip_value
         
         # update plot
-        hSpeed[buffer_index].set_xdata( time )
-        hSpeed[buffer_index].set_ydata( data['speed'] )
-        
-        plt.xlim( time[-1] - config.nbuffers * (time[-1] - time[0] ), time[-1] )
-        
-        plt.title( 'last timestamp = ' + str( time[-1] + start_time ) + ' s' )
-        
-        plt.ylabel('speed [cm/s]')
-        plt.xlabel('time from start [s]')        
+        hSpeed_line.set_ydata( speed )
+#        hMedianDecodingErrorFromNetwork_line.set_ydata( median_error_from_network )
+#        hMedianDecodingError_line.set_ydata( np.median( speed) )
         
         plt.draw()
         plt.pause(0.001)
-        
-        
-        buffer_index=buffer_index+1
-        if buffer_index==config.nbuffers:
-            buffer_index=0
-
+    
+    plt.close()
 
 def main():
     global finished
