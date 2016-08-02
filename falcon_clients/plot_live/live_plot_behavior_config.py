@@ -9,7 +9,7 @@ import numpy as np
 
 primary_address = "tcp://localhost:7777"
 
-time_history = 20 # [s]
+time_history = 30 # [s]
 sampling_period = 0.04 # [s]
 speed_ticks = np.linspace(0, 30, 5)
-position_ticks = np.linspace(0, 200, 10)
+position_ticks = np.linspace(0, 200, 10, dtype='int64')
