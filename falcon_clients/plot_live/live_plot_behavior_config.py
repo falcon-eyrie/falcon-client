@@ -11,4 +11,5 @@ primary_address = "tcp://localhost:7777"
 
 time_history = 20 # [s]
 sampling_period = 0.04 # [s]
-ticks = np.linspace(0, 30, 5)
+speed_ticks = np.linspace(0, 30, 5)
+position_ticks = np.linspace(0, 200, 10)

@@ -23,66 +23,95 @@ def plot_behavior_live():
     socket1.setsockopt(zmq.SUBSCRIBE, "" )
     socket1.connect( config.primary_address )
     
-    clip_value = config.ticks[-1]
+    clip_value_speed = config.speed_ticks[-1]
+    clip_value_position = config.position_ticks[-1]
     time_plot = np.arange( 0, config.time_history, config.sampling_period ) 
     buffer_size = len( time_plot )
     
     # set fixed y-axis limits
-    plt.ylim( [0, config.ticks[-1]] );
-    plt.xlim( config.time_history )
-    plt.yticks( config.ticks, weight='bold', fontsize=15 )
-    plt.xticks( weight='bold', fontsize=15 )
-    plt.ylabel( " Speed [cm/s] ", fontsize=25, weight='bold' )
-    plt.xlabel( " Time [s] ", fontsize=15, weight='bold' )
-    plt.figtext(0.25, 0.96, "speed", fontsize='xx-large',\
-            color='blue', ha ='right', weight='bold')
-#    plt.figtext(0.7, 0.96, "median decoding error Falcon", fontsize='xx-large',\
-#        color='red', ha ='right', weight='bold')
-#    plt.figtext(1, 0.96, "median decoding error display", fontsize='xx-large',\
-#        color='black', ha ='right', weight='bold')
+    fig = plt.figure()
+    ax1 = fig.add_subplot( 211 )
+    ax2 = fig.add_subplot( 212, sharex=ax1 )
+    
+    ax2.set_xlabel( " Time [s] ", fontsize=15, weight='bold' )
+    ax1.set_ylabel( " Speed [cm/s] ", fontsize=25, weight='bold' )   
+    ax1.set_ylabel( " Linearized position [cm] ", fontsize=25, weight='bold' )
+    
+    ax1.set_ylim( [0, config.speed_ticks[-1]] );
+    ax1.set_xlim( config.time_history )
+    ax1.set_yticks( config.speed_ticks )
+    ax1.set_yticklabels( config.speed_ticks, weight='bold', fontsize=15 )
+#    ax0.set_xticklabels( weight='bold', fontsize=15 )
+    
+    ax2.set_ylim( [0, config.position_ticks[-1]] );
+    ax2.set_xlim( config.time_history )
+    ax2.set_yticks( config.position_ticks )    
+    ax2.set_yticklabels( config.position_ticks, weight='bold', fontsize=15 )    
+    
+    speed = np.zeros( buffer_size )
+    position = np.zeros( buffer_size )        
+       
+    
+    # create axes and line for plotting
+#    hAx = plt.axes();
+    hSpeed_line =\
+        matplotlib.lines.Line2D( time_plot, speed, color='g', linewidth=1.5)
+    hPosition_line =\
+        matplotlib.lines.Line2D( time_plot, position, color='b', linewidth=1.5 )
+        
+    ax1.add_line( hSpeed_line )
+    ax2.add_line( hPosition_line )
+#    fig.axes.append( hSpeed_line)
+#    hAx.add_line( hSpeed_line )
+#    hAx.grid()
+    
+    # set fixed y-axis limits
+#    ax1 = fig.add_subplot( 212, sharex=ax0 )
+#    ax1.set_ylim( [0, config.position_ticks[-1]] );
+#    ax1.set_xlim( config.time_history )
+#    ax1.set_yticks( config.position_ticks )
+##    ax1.xticks( weight='bold', fontsize=15 )
+#    ax1.set_ylabel( " Linearized position [cm] ", fontsize=25, weight='bold' )
+#    ax1.set_xlabel( " Time [s] ", fontsize=15, weight='bold' )
+#    ax1.figtext(0.25, 0.96, "linear position", fontsize='xx-large',\
+#            color='black', ha ='right', weight='bold')
+    
+    
+    speed = np.zeros( buffer_size )
+    position = np.zeros( buffer_size ) 
+    
+    
+    # create axes and line for plotting
+#    hAx1 = plt.axes();
+#    
+#    hAx1.add_line( hPosition_line )
+#    hAx1.grid()
     
     plt.ion()
     plt.show();
     
-    speed = np.zeros( buffer_size )
-#    median_error_from_network = np.zeros( buffer_size )
-    
-    # create axes and line for plotting
-    hAx = plt.axes();
-    hSpeed_line =\
-        matplotlib.lines.Line2D( time_plot, speed,color='b', linewidth=1.5)
-#    hMedianDecodingError_line =\
-#        matplotlib.lines.Line2D( time_plot, speed,color='k', linewidth=1.5) #horizontal line
-#    hMedianDecodingErrorFromNetwork_line =\
-#        matplotlib.lines.Line2D( time_plot, speed,color='r', linewidth=1.5)
-    hAx.add_line( hSpeed_line )
-#    hAx.add_line( hMedianDecodingError_line )
-#    if second_socket:
-#        hAx.add_line( hMedianDecodingErrorFromNetwork_line )
-    hAx.grid()
     
     while ( not finished ):
         # get data
         data1 = socket1.recv()
         data1 = np.frombuffer( data1, dtype=dt )
-#        if second_socket:
-#            data2 = socket2.recv()
-#            data2 = np.frombuffer( data2, dtype=dt )
         
         speed[1:] = speed[:-1]
-#        median_error_from_network[1:] = median_error_from_network[:-1]
-        if data1['speed'][0] < clip_value:
+        position[1:] = position[:-1]
+
+        if data1['speed'][0] < clip_value_speed:
             speed[0] = data1['speed'][0]
         else:
-            speed[0] = clip_value
-#        if second_socket:
-#            if data2['scalar_data'][0] < clip_value:
-#                median_error_from_network[0] = data2['scalar_data'][0]
-#            else:
-#                median_error_from_network[0] = clip_value
+            speed[0] = clip_value_speed
+            
+        if data1['linear_position'][0] < clip_value_position:
+            position[0] = data1['linear_position'][0]
+        else:
+            position[0] = clip_value_position
         
         # update plot
         hSpeed_line.set_ydata( speed )
+        hPosition_line.set_ydata( position )
 #        hMedianDecodingErrorFromNetwork_line.set_ydata( median_error_from_network )
 #        hMedianDecodingError_line.set_ydata( np.median( speed) )
         
