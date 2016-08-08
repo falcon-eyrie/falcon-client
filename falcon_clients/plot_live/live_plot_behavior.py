@@ -17,23 +17,16 @@ finished = False
 
 mpl.rcParams['xtick.labelsize'] = 20 
 
+
+
 def plot_behavior_live( second_stream, second_address ): 
+    
     global finished
     
     context = zmq.Context()
     socket1 = context.socket( zmq.SUB )
     socket1.setsockopt(zmq.SUBSCRIBE, "" )
-    socket1.connect( config.primary_address )
-    
-    if second_stream:
-        socket2 = context.socket( zmq.SUB )
-        socket2.setsockopt( zmq.SUBSCRIBE, "" )
-        socket2.connect( second_address )
-        poller = zmq.Poller()
-        poller.register(socket2, zmq.POLLIN|zmq.POLLOUT)
-#        socks = dict(poller.poll())
-#        assert not socks.has_key(socket2)
-        
+    socket1.connect( config.primary_address )        
     
     clip_value_speed = config.speed_ticks[-1]
     clip_value_position = config.position_ticks[-1]
@@ -82,6 +75,10 @@ def plot_behavior_live( second_stream, second_address ):
     
     previous_serial = -1    
     
+    ratio_periods = config.sampling_period_estim / config.sampling_period_true    
+    
+    counter = 0
+    
     while ( not finished ):
         
         # get data
@@ -106,25 +103,30 @@ def plot_behavior_live( second_stream, second_address ):
         # update plot and last timestamp
         hSpeed_line.set_ydata( speed )
         hPosition_line.set_ydata( true_position )
-        ax1.set_title( str( data1['hardware_ts'][0]/1e6 ) + ' s', fontsize=25 )
+        ax1.set_title( str( data1['hardware_ts'][0]/1e6 ) + ' s', fontsize=25 )   
+        
+        counter += 1
         
         # repeat all steps if seocnd stream of behavior data is present      
-        if second_stream:
-            socks = dict(poller.poll( 3 ))
-            if socket2 in socks and socks[socket2] == zmq.POLLIN:
-                data2 = socket2.recv()
-                data2 = np.frombuffer( data2, dtype=dt )
-            if data2['serial_number'] > previous_serial:
-                estim_position[1:] = estim_position[:-1] 
-                if data2['linear_position'][0] < clip_value_position:
-                    estim_position[0] = data2['linear_position'][0]
-                else:
-                    estim_position[0] = clip_value_position
-                hEstimPosition_line.set_ydata( estim_position )
-                previous_serial = data2['serial_number']
+        if second_stream and counter >= ratio_periods:
+            counter -= ratio_periods
+            socket1.connect( config.secondary_address )
+            data2 = socket1.recv()
+            data2 = np.frombuffer( data2, dtype=dt )
+            socket1.connect( config.primary_address )
+            if ( not (data2['serial_number'] > previous_serial)):
+                print("current serial: " + str(data2['serial_number']))
+                print("previous serial: " + str(previous_serial))
+            estim_position[1:] = estim_position[:-1] 
+            if data2['linear_position'][0] < clip_value_position:
+                estim_position[0] = data2['linear_position'][0]
+            else:
+                estim_position[0] = clip_value_position
+            hEstimPosition_line.set_ydata( estim_position )
+            previous_serial = data2['serial_number']
         
         plt.draw()
-        plt.pause(0.001)
+        plt.pause(0.001)    
     
     plt.close()
 
