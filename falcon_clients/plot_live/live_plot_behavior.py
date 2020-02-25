@@ -5,7 +5,7 @@ import _thread
 import time
 import matplotlib.pyplot as plt
 
-import live_plot_behavior_config as config
+import falcon_clients.plot_live.live_plot_behavior_config as config
 
 dt = np.dtype( [ ("stream",(np.uint16,1)), ("packet", np.uint64(1)), ("source_ts", np.uint64 (1)), ("hardware_ts", np.uint64(1)), ("serial_number", np.uint64(1)), ("linear_position",(np.float64,1)), ("speed",(np.float64,1)), ("unit", (np.str_, 5) ), ("speed_sign", (np.bool, 1) )] )
 

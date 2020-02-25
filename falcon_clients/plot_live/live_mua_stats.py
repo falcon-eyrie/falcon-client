@@ -5,7 +5,7 @@ import _thread
 import time
 import matplotlib.pyplot as plt
 
-import live_mua_stats_config as config
+import falcon_clients.plot_live.live_mua_stats_config as config
 
 dt = np.dtype( [("timestamp",(np.uint64,1)),("signal",(np.double,2))] )
 

@@ -5,7 +5,7 @@ import time
 import matplotlib
 import matplotlib.pyplot as plt
 
-import live_plotting_decoding_error_config as config
+import falcon_clients.plot_live.live_plot_decoding_error_config as config
 
 dt = np.dtype( [("stream", (np.uint16, 1)),("packet", (np.uint64, 1)),("source_ts", (np.uint64, 1)),("hardware_ts", (np.uint64, 1)),("serial_number", (np.uint64, 1)),("scalar_data", (np.float64, 1)),] )
 

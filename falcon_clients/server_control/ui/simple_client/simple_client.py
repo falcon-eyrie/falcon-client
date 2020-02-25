@@ -8,8 +8,8 @@ import re
 import argparse
 import enum
 
-from falcon_client_design import Ui_MainWindow
-from custom_graph import Ui_Dialog
+from falcon_clients.server_control.ui.simple_client.falcon_client_design import Ui_MainWindow
+from falcon_clients.server_control.ui.simple_client.custom_graph import Ui_Dialog
 
 from falcon_clients.falcon_server import Falcon, FalconEvents, FalconError
 
@@ -485,8 +485,7 @@ class UiExecutor:
 
 client = UiExecutor( FalconClientWindow )
 
-if __name__ == "__main__":
-    
+def main():
     parser = argparse.ArgumentParser(description='Simple Falcon client', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--ip', default='localhost', help='Falcon server ip-address')
     parser.add_argument('--port', default=5555, help='Falcon server command port')
@@ -495,3 +494,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     sys.exit( client( address=args.ip, port=args.port, logport=args.log) )
+
+if __name__ == "__main__":
+    main()
+    
+
