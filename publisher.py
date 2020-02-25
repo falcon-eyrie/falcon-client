@@ -1,5 +1,6 @@
-import zmq
 import time
+
+import zmq
 
 port = 5556
 
@@ -10,5 +11,3 @@ socket.bind("tcp://*:%s" % port)
 for k in range(10):
     socket.send("topic message %d" % k)
     time.sleep(1)
-
-

@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
-
 # Form implementation generated from reading ui file 'ui/simple_client/custom_graph.ui'
 #
 # Created by: PyQt5 UI code generator 5.14.1
 #
 # WARNING! All changes made in this file will be lost!
-
-
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt5 import QtCore
+from PyQt5 import QtGui
+from PyQt5 import QtWidgets
 
 
 class Ui_Dialog(object):
@@ -45,7 +44,9 @@ class Ui_Dialog(object):
         self.verticalLayout.addWidget(self.frame)
         self.buttonBox = QtWidgets.QDialogButtonBox(Dialog)
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Ok)
+        self.buttonBox.setStandardButtons(
+            QtWidgets.QDialogButtonBox.Cancel | QtWidgets.QDialogButtonBox.Ok
+        )
         self.buttonBox.setObjectName("buttonBox")
         self.verticalLayout.addWidget(self.buttonBox)
 
@@ -61,4 +62,6 @@ class Ui_Dialog(object):
         Dialog.setWindowTitle(_translate("Dialog", "Edit graph definition"))
         self.loadGraph.setText(_translate("Dialog", "Load"))
         self.saveGraph.setText(_translate("Dialog", "Save"))
+
+
 from falcon_clients.server_control.ui.pyqt.yamleditor import YamlEditor
