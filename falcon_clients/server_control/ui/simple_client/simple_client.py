@@ -25,7 +25,7 @@ class CustomGraphDialog(QDialog):
         
     def load_graph(self):
         # ask for file
-        d = str(QFileDialog.getOpenFileName( parent=self, caption="Open", filter="Graph definition (*.yaml)" ))
+        d = str(QFileDialog.getOpenFileName( parent=self, caption="Open", filter="Graph definition (*.yaml)" )[0])
 
         if len(d)>0:
             
@@ -39,7 +39,7 @@ class CustomGraphDialog(QDialog):
     
     def save_graph(self):
         # ask for file
-        d = str(QFileDialog.getSaveFileName( parent=self, caption="Save as", filter="Graph definition (*.yaml)" ))
+        d = str(QFileDialog.getSaveFileName( parent=self, caption="Save as", filter="Graph definition (*.yaml)" )[0])
         
         if len(d)>0:
             
@@ -62,7 +62,7 @@ def dict2subtree( d, parent=None, type=0, editable=False):
     
     can_edit = editable
     
-    for k,v in d.iteritems():
+    for k,v in d.items():
         
         if isinstance(editable,dict):
             can_edit = editable.get(k,False)
@@ -285,7 +285,7 @@ class FalconClientWindow(QMainWindow):
         if g is None or len(g)==0:
             return
         
-        for p,data in g['processors'].iteritems():
+        for p,data in g['processors'].items():
             top_item = QTreeWidgetItem( None, [p, data['class']] )
             
             if 'inports' in data:
@@ -297,8 +297,8 @@ class FalconClientWindow(QMainWindow):
                 dict2subtree( data['outports'], child_item, GraphInfoType['outputs'].value )
             
             if 'states' in data:
-                state_data = { k:v['value'] for k,v in data['states'].iteritems() }
-                editable = { k:v['permission']=='write' for k,v in data['states'].iteritems() }
+                state_data = { k:v['value'] for k,v in data['states'].items() }
+                editable = { k:v['permission']=='write' for k,v in data['states'].items() }
                 states_item = QTreeWidgetItem( top_item, ['states', ''], GraphInfoType['states'].value )
                 dict2subtree( state_data, states_item, GraphInfoType['states'].value, editable )
                 
@@ -333,7 +333,7 @@ class FalconClientWindow(QMainWindow):
             return
         
         g = str(dlg.ui.plainTextEdit.toPlainText())
-        g = yaml.load( g )
+        g = yaml.load(g,Loader=yaml.FullLoader)
         
         try:
             self.falcon.graph_build( g, replace=True )

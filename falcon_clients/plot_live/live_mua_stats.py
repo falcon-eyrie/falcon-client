@@ -1,8 +1,7 @@
-from __future__ import division
 import numpy as np
 import zmq
 import matplotlib
-import thread
+import _thread
 import time
 import matplotlib.pyplot as plt
 
@@ -18,7 +17,7 @@ def plot_ripple_stats_live():
     
     context = zmq.Context()
     socket = context.socket( zmq.SUB )
-    socket.setsockopt(zmq.SUBSCRIBE, "" )
+    socket.setsockopt(zmq.SUBSCRIBE, b"" )
     socket.connect( "tcp://localhost:7777" )
     
     # create axes for plotting
@@ -42,7 +41,7 @@ def plot_ripple_stats_live():
     plt.ylim([0, config.ylim]);
     
     plt.ion()
-    plt.show();
+    plt.show()
     
     buffer_index=0
     
@@ -86,11 +85,11 @@ def plot_ripple_stats_live():
 def main():
     global finished
     
-    thread.start_new_thread( plot_ripple_stats_live, () )
+    _thread.start_new_thread( plot_ripple_stats_live, () )
     time.sleep( 2 )
     
     while ( not finished ):
-        raw_input("\nPress any key to quit the live plotting: \n\n")
+        input("\nPress any key to quit the live plotting: \n\n")
         finished = True
     
 

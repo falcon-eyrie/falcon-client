@@ -5,7 +5,7 @@ from weakref import WeakSet, WeakKeyDictionary
 import zmq  
 import fklab.utilities.yaml as yaml
 
-class FalconError(StandardError):
+class FalconError(Exception):
     pass
 
 class FalconConnectionError(FalconError):
@@ -53,6 +53,7 @@ class Falcon:
     def request(self,*commands,**kwargs):
         if not self._connected:
             self._connect()
+        commands = [c if isinstance(c, bytes) else c.encode('utf-8') for c in commands]
         self._request_socket.send_multipart(commands)
         
         socks = dict(self._poller.poll(kwargs.get('timeout',2000)))
@@ -108,7 +109,7 @@ class Falcon:
     
     def server_quit(self):
         reply = self.request('quit')
-        if reply[0]!='OK':
+        if reply[0]!= b'OK':
             raise FalconRequestError(reply[1])
     
     def server_test(self, enable=None):
@@ -117,7 +118,7 @@ class Falcon:
         else:
             reply = self.request('test', str(enable).lower())
         
-        if reply[0]!='OK':
+        if reply[0]!=b'OK':
             raise FalconRequestError(reply[1])
             
         reply = self.server_info()
@@ -131,7 +132,7 @@ class Falcon:
             self.graph_destroy()
         
         reply = self.request('graph','build', yaml.dump(graph))
-        if reply[0]!='OK':
+        if reply[0]!=  b'OK':
             raise FalconRequestError(reply[1])
     
     def graph_buildfile(self, filename, replace=False):
@@ -142,7 +143,7 @@ class Falcon:
             self.graph_destroy()
         
         reply = self.request('graph','buildfile', str(filename))
-        if reply[0]!='OK':
+        if reply[0]!= b'OK':
             raise FalconRequestError(reply[1])
             
     def graph_state(self):
@@ -150,7 +151,7 @@ class Falcon:
     
     def graph_destroy(self):
         reply = self.request('graph','destroy')
-        if reply[0]!='OK':
+        if reply[0]!= b'OK':
             raise FalconRequestError(reply[1])
     
     def graph_start(self, run_env='', destination='', source='', test=None):
@@ -158,12 +159,14 @@ class Falcon:
         if test:
             command = 'test'
         reply = self.request('graph',command,str(run_env),str(destination),str(source))
-        if reply[0]!='OK':
+        print(reply)
+        if reply[0]!= b'OK':
             raise FalconRequestError(reply[1])
     
     def graph_stop(self):
         reply = self.request('graph','stop')
-        if reply[0]!='OK':
+        print(reply)
+        if reply[0]!= b'OK':
             raise FalconRequestError(reply[1])
         
     def graph_definition(self):
@@ -284,7 +287,7 @@ class FalconEvents:
         self._socket = self._context.socket(zmq.SUB)
         #self._socket.RCVTIMEO = 1000
         self._socket.connect( self.server_address )
-        self._socket.setsockopt(zmq.SUBSCRIBE,"")
+        self._socket.setsockopt(zmq.SUBSCRIBE,b"")
         self._poller.register(self._socket, zmq.POLLIN)
         
     def _disconnect(self):       
@@ -315,6 +318,8 @@ class FalconEvents:
     
     def get_next_event(self):
         message = self._socket.recv_multipart()
+        message = [c if isinstance(c, str) else c.decode('utf-8') for c in message]
+        print(message)
         return message
     
     def parse_event(self, message):

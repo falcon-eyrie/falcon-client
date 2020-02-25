@@ -1,17 +1,13 @@
-from __future__ import division
 import numpy as np
 import zmq
 import matplotlib as mpl
-import thread
+import _thread
 import time
 import matplotlib.pyplot as plt
 
 import live_plot_behavior_config as config
 
-dt = np.dtype( [ ("stream",(np.uint16,1)), ("packet", np.uint64(1)),\
-    ("source_ts", np.uint64 (1)), ("hardware_ts", np.uint64(1)),\
-    ("serial_number", np.uint64(1)), ("linear_position",(np.float64,1)),\
-    ("speed",(np.float64,1)), ("unit", (np.str_, 5) ), ("speed_sign", (np.bool, 1) )] )
+dt = np.dtype( [ ("stream",(np.uint16,1)), ("packet", np.uint64(1)), ("source_ts", np.uint64 (1)), ("hardware_ts", np.uint64(1)), ("serial_number", np.uint64(1)), ("linear_position",(np.float64,1)), ("speed",(np.float64,1)), ("unit", (np.str_, 5) ), ("speed_sign", (np.bool, 1) )] )
 
 finished = False
 
@@ -22,7 +18,7 @@ def plot_behavior_live():
     
     context = zmq.Context()
     socket1 = context.socket( zmq.SUB )
-    socket1.setsockopt(zmq.SUBSCRIBE, "" )
+    socket1.setsockopt(zmq.SUBSCRIBE, b"" )
     socket1.connect( config.primary_address )
     
     clip_value_speed = config.speed_ticks[-1]
@@ -96,11 +92,11 @@ def plot_behavior_live():
 def main():
     global finished
     
-    thread.start_new_thread( plot_behavior_live, () )
+    _thread.start_new_thread(plot_behavior_live, ())
     time.sleep( 0.5 )
     
     while ( not finished ):
-        raw_input("\nPress any key to quit the live plotting: \n\n")
+        input("\nPress any key to quit the live plotting: \n\n")
         finished = True
 
 
