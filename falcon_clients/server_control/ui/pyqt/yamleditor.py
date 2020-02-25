@@ -1,12 +1,12 @@
 
-from PyQt4 import QtGui
-from PyQt4.QtCore import Qt
+from PyQt5 import QtGui, QtWidgets
+from PyQt5.QtCore import Qt
 
-class YamlEditor(QtGui.QPlainTextEdit):
+class YamlEditor(QtWidgets.QPlainTextEdit):
     
     def __init__(self, parent=None):
         
-        QtGui.QPlainTextEdit.__init__(self, parent)
+        QtWidgets.QPlainTextEdit.__init__(self, parent)
         
         #option = self.document().defaultTextOption()
         #option.setFlags( option.flags() | QtGui.QTextOption.ShowTabsAndSpaces )
@@ -20,4 +20,4 @@ class YamlEditor(QtGui.QPlainTextEdit):
         
         fake_event = QtGui.QKeyEvent( event.type(), event.key(), event.modifiers(), txt, event.isAutoRepeat(), event.count() )
         
-        QtGui.QPlainTextEdit.keyPressEvent(self,fake_event)
+        QtWidgets.QPlainTextEdit.keyPressEvent(self,fake_event)

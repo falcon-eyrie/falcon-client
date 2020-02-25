@@ -1,6 +1,6 @@
-from PyQt4 import QtGui
-from PyQt4.QtGui import QApplication, QMainWindow, QStyledItemDelegate, QDialog
-from PyQt4.QtCore import QThread, pyqtSignal, pyqtSlot, Qt, QCoreApplication
+from PyQt5 import QtGui
+from PyQt5.QtWidgets import QApplication, QMainWindow, QStyledItemDelegate, QDialog, QTreeWidgetItem, QMessageBox, QInputDialog, QFileDialog
+from PyQt5.QtCore import QThread, pyqtSignal, pyqtSlot, Qt, QCoreApplication
 
 import sys
 import datetime
@@ -25,8 +25,8 @@ class CustomGraphDialog(QDialog):
         
     def load_graph(self):
         # ask for file
-        d = str(QtGui.QFileDialog.getOpenFileName( parent=self, caption="Open", filter="Graph definition (*.yaml)" ))
-        
+        d = str(QFileDialog.getOpenFileName( parent=self, caption="Open", filter="Graph definition (*.yaml)" ))
+
         if len(d)>0:
             
             import fklab.utilities.yaml as yaml
@@ -39,14 +39,14 @@ class CustomGraphDialog(QDialog):
     
     def save_graph(self):
         # ask for file
-        d = str(QtGui.QFileDialog.getSaveFileName( parent=self, caption="Save as", filter="Graph definition (*.yaml)" ))
+        d = str(QFileDialog.getSaveFileName( parent=self, caption="Save as", filter="Graph definition (*.yaml)" ))
         
         if len(d)>0:
             
             with open(d, 'w') as fid:
                 fid.write( self.ui.plainTextEdit.toPlainText() )
             
-        # QtGui.QMessageBox.warning(self, "Error", "Error saving graph definition: " + e.message )
+        # QMessageBox.warning(self, "Error", "Error saving graph definition: " + e.message )
           
 
 def _local_match( target, expr, use_regex=False ):
@@ -68,10 +68,10 @@ def dict2subtree( d, parent=None, type=0, editable=False):
             can_edit = editable.get(k,False)
         
         if isinstance(v,dict):
-            parent = QtGui.QTreeWidgetItem( parent, [k, ''], type )
+            parent = QTreeWidgetItem( parent, [k, ''], type )
             dict2subtree( v, parent, type, can_edit )
         else:
-            item = QtGui.QTreeWidgetItem( parent, [k, str(v)], type )
+            item = QTreeWidgetItem( parent, [k, str(v)], type )
             if can_edit:
                 item.setFlags(item.flags() | Qt.ItemIsEditable)
                 item.setForeground( 0, QtGui.QBrush( Qt.darkGreen ) )
@@ -241,7 +241,7 @@ class FalconClientWindow(QMainWindow):
         self._event_filter_what_regex = self.ui.what_regex.isChecked()
         self._event_filter_where_regex = self.ui.where_regex.isChecked()
     
-    @pyqtSlot(QtGui.QTreeWidgetItem,int)
+    @pyqtSlot(QTreeWidgetItem,int)
     def state_changed(self, item, col):
         
         processor = item.parent().parent().text(0)
@@ -254,7 +254,7 @@ class FalconClientWindow(QMainWindow):
                 item.setText(1,self.falcon.retrieve_state( processor, state ) )
         except:
             # no connection
-            QtGui.QMessageBox.warning(self, 'Error', 'Error updating processor state. Graph data is invalid.')
+            QMessageBox.warning(self, 'Error', 'Error updating processor state. Graph data is invalid.')
             self.ui.graphTree.clear()
     
     @pyqtSlot()
@@ -279,34 +279,34 @@ class FalconClientWindow(QMainWindow):
         try:
             g = self.falcon.graph_definition()            
         except:
-            QtGui.QMessageBox.warning(self, 'Error', 'Could not get graph definition. Falcon server may be unavailable.')
+            QMessageBox.warning(self, 'Error', 'Could not get graph definition. Falcon server may be unavailable.')
             return
         
         if g is None or len(g)==0:
             return
         
         for p,data in g['processors'].iteritems():
-            top_item = QtGui.QTreeWidgetItem( None, [p, data['class']] )
+            top_item = QTreeWidgetItem( None, [p, data['class']] )
             
             if 'inports' in data:
-                child_item = QtGui.QTreeWidgetItem( top_item, ['input ports', ''], GraphInfoType['inputs'].value )
+                child_item = QTreeWidgetItem( top_item, ['input ports', ''], GraphInfoType['inputs'].value )
                 dict2subtree( data['inports'], child_item, GraphInfoType['inputs'].value )
                 
             if 'outports' in data:
-                child_item = QtGui.QTreeWidgetItem( top_item, ['output ports', ''], GraphInfoType['outputs'].value )
+                child_item = QTreeWidgetItem( top_item, ['output ports', ''], GraphInfoType['outputs'].value )
                 dict2subtree( data['outports'], child_item, GraphInfoType['outputs'].value )
             
             if 'states' in data:
                 state_data = { k:v['value'] for k,v in data['states'].iteritems() }
                 editable = { k:v['permission']=='write' for k,v in data['states'].iteritems() }
-                states_item = QtGui.QTreeWidgetItem( top_item, ['states', ''], GraphInfoType['states'].value )
+                states_item = QTreeWidgetItem( top_item, ['states', ''], GraphInfoType['states'].value )
                 dict2subtree( state_data, states_item, GraphInfoType['states'].value, editable )
                 
             if 'methods' in data:
                 dict2subtree( {'methods': data['methods']}, top_item, GraphInfoType['methods'].value )
             
             if 'options' in data:
-                child_item = QtGui.QTreeWidgetItem( top_item, ['options', ''], GraphInfoType['options'].value )
+                child_item = QTreeWidgetItem( top_item, ['options', ''], GraphInfoType['options'].value )
                 dict2subtree( data['options'], child_item, GraphInfoType['options'].value )
             
             self.ui.graphTree.addTopLevelItem( top_item )
@@ -321,7 +321,7 @@ class FalconClientWindow(QMainWindow):
         try:
             self.falcon.graph_destroy()
         except FalconError as e:
-            QtGui.QMessageBox.warning(self, 'Error', 'Error destroying graph: ' + str(e))
+            QMessageBox.warning(self, 'Error', 'Error destroying graph: ' + str(e))
         finally:
             self.refresh_graph()
     
@@ -338,20 +338,20 @@ class FalconClientWindow(QMainWindow):
         try:
             self.falcon.graph_build( g, replace=True )
         except FalconError as e:
-            QtGui.QMessageBox.warning(self, 'Error', 'Error uploading graph: ' + str(e))
+            QMessageBox.warning(self, 'Error', 'Error uploading graph: ' + str(e))
         finally:
             self.refresh_graph()
     
     def build_remote_graph(self):
         
         # ask for remote file name
-        g,ok = QtGui.QInputDialog.getText(self, 'Remote graph definition', 'path' )
+        g,ok = QInputDialog.getText(self, 'Remote graph definition', 'path' )
         
         if bool(ok):
             try:
                 self.falcon.graph_buildfile( g, replace=True )
             except FalconError as e:
-                QtGui.QMessageBox.warning(self, 'Error', 'Error uploading graph: ' + str(e))
+                QMessageBox.warning(self, 'Error', 'Error uploading graph: ' + str(e))
             finally:
                 self.refresh_graph()
     
@@ -428,7 +428,7 @@ class FalconClientWindow(QMainWindow):
         try:
             self.falcon.graph_start()
         except:
-            QtGui.QMessageBox.warning(self, 'Error', 'Error starting graph processing')
+            QMessageBox.warning(self, 'Error', 'Error starting graph processing')
         self.ui.ServerControlGroup.setEnabled(True)
     
     def stop_processing(self):
@@ -436,7 +436,7 @@ class FalconClientWindow(QMainWindow):
         try:
             self.falcon.graph_stop()
         except:
-            QtGui.QMessageBox.warning(self, 'Error', 'Error stopping graph processing')
+            QMessageBox.warning(self, 'Error', 'Error stopping graph processing')
         self.ui.ServerControlGroup.setEnabled(True)
         
     def quit_falcon_server(self):
@@ -444,7 +444,7 @@ class FalconClientWindow(QMainWindow):
         try:
             self.falcon.server_quit()
         except:
-            QtGui.QMessageBox.warning(self, 'Error', 'Error quitting falcon server')
+            QMessageBox.warning(self, 'Error', 'Error quitting falcon server')
         self.ui.ServerControlGroup.setEnabled(True)
 
 

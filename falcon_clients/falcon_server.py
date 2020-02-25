@@ -53,7 +53,6 @@ class Falcon:
     def request(self,*commands,**kwargs):
         if not self._connected:
             self._connect()
-        
         self._request_socket.send_multipart(commands)
         
         socks = dict(self._poller.poll(kwargs.get('timeout',2000)))
