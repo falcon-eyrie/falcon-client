@@ -90,7 +90,7 @@
   <customwidget>
    <class>YamlEditor</class>
    <extends>QPlainTextEdit</extends>
-   <header>falcon.ui.pyqt.yamleditor</header>
+   <header>falcon_clients.server_control.ui.pyqt.yamleditor</header>
   </customwidget>
  </customwidgets>
  <resources/>

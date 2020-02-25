@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Form implementation generated from reading ui file 'custom_graph.ui'
+# Form implementation generated from reading ui file 'ui/simple_client/custom_graph.ui'
 #
 # Created by: PyQt5 UI code generator 5.14.1
 #
@@ -61,4 +61,4 @@ class Ui_Dialog(object):
         Dialog.setWindowTitle(_translate("Dialog", "Edit graph definition"))
         self.loadGraph.setText(_translate("Dialog", "Load"))
         self.saveGraph.setText(_translate("Dialog", "Save"))
-from falcon.ui.pyqt.yamleditor import YamlEditor
+from falcon_clients.server_control.ui.pyqt.yamleditor import YamlEditor
