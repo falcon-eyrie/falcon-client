@@ -450,7 +450,7 @@ class FalconClientWindow(QMainWindow):
 
 import multiprocessing
 
-def run_ui( mainwindow, *args, **kwargs):
+def _run_ui( mainwindow, *args, **kwargs):
     
     import sys
     
@@ -474,11 +474,14 @@ class UiExecutor:
         self._ui = ui
     
     def __call__(self, *args, **kwargs):
-        return run_ui(self._ui, *args, **kwargs)
-    
-    def async(self, *args, **kwargs):
+        return self.run_sync(*args, **kwargs)
+
+    def run_sync(self, *args, **kwargs):
+        return _run_ui(self._ui, *args, **kwargs)
+
+    def run_async(self, *args, **kwargs):
         pool = multiprocessing.Pool(processes=1)
-        return pool.apply_async( run_ui, args=(self._ui,)+args, kwds=kwargs, callback=None )
+        return pool.apply_async( _run_ui, args=(self._ui,)+args, kwds=kwargs, callback=None )
 
 client = UiExecutor( FalconClientWindow )
 
