@@ -158,7 +158,7 @@ class FalconClientWindow(QMainWindow):
 
         self._events = []
 
-        self._event_filter_type = ["info", "state"]
+        self._event_filter_type = ["info", "state", "update", "error"]
 
         self._event_filter_what_enabled = False
         self._event_filter_what = ""
