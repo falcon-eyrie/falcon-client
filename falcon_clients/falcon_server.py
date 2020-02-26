@@ -165,13 +165,11 @@ class Falcon:
         reply = self.request(
             "graph", command, str(run_env), str(destination), str(source)
         )
-        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
     def graph_stop(self):
         reply = self.request("graph", "stop")
-        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
@@ -333,7 +331,6 @@ class FalconEvents:
     def get_next_event(self):
         message = self._socket.recv_multipart()
         message = [c if isinstance(c, str) else c.decode("utf-8") for c in message]
-        print(message)
         return message
 
     def parse_event(self, message):
