@@ -5,7 +5,7 @@ import multiprocessing
 import re
 import sys
 
-import fklab.utilities.yaml as yaml
+import yaml
 from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtCore import pyqtSlot
 from PyQt5.QtCore import Qt

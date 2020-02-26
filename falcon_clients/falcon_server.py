@@ -3,7 +3,7 @@ import inspect
 from weakref import WeakKeyDictionary
 from weakref import WeakSet
 
-import fklab.utilities.yaml as yaml
+import yaml
 import zmq
 
 
@@ -106,7 +106,7 @@ class Falcon:
 
     def server_info(self):
         reply = self.request("info")
-        return yaml.load(reply[0])
+        return yaml.load(reply[0], Loader=yaml.FullLoader)
 
     def server_kill(self):
         return self.request("kill")
@@ -175,7 +175,7 @@ class Falcon:
 
     def graph_definition(self):
         reply = self.request("graph", "yaml")
-        return yaml.load(reply[0])
+        return yaml.load(reply[0], Loader=yaml.FullLoader)
 
     def _graph_yaml_request(self, command, request):
         # request is str or dict
@@ -183,7 +183,7 @@ class Falcon:
             request = yaml.dump(request)
 
         reply = self.request("graph", command, request)
-        return yaml.load(reply[0])
+        return yaml.load(reply[0], Loader=yaml.FullLoader)
 
     def graph_retrieve(self, request):
         return self._graph_yaml_request("retrieve", request)
