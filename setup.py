@@ -22,6 +22,11 @@ setup(
             "live_plot_ripple_stats=falcon_clients.plot_live.live_ripple_stats:main",
         ]
     },
+    install_requires=[
+        "pyqt5",
+        "zmq",
+        "pyyaml",
+    ],
     author="Fabian Kloosterman",
     author_email="fabian.kloosterman@nerf.be",
     description="Kloosterman Lab Data Analysis Tools",
