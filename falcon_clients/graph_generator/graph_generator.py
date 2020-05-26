@@ -10,6 +10,9 @@ def creator(graph, dataset_id, config_path=None):
     options = safe_load(graph)
     graph_template = options["Graph template"]
 
+    if not os.path.isabs(graph_template):
+        graph_template = os.path.join(os.path.dirname(graph), graph_template)
+
     template = safe_load(graph_template)
 
     for processor in options[dataset_id]:
@@ -48,7 +51,7 @@ def safe_load(path):
     raise ValueError(path + " does not exist.")
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(
         description="Graph config file generator",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
@@ -68,3 +71,7 @@ if __name__ == "__main__":
 
     if args.options and args.dataset_id:
         print(creator(args.options, args.dataset_id, config_path=args.graph_path))
+
+
+if __name__ == "__main__":
+    main()

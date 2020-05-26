@@ -1,3 +1,4 @@
 *.pyc
 *.egg-info
 _pycache_
+*.idea

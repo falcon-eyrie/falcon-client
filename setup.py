@@ -20,13 +20,9 @@ setup(
             "live_plot_behavior=falcon_clients.plot_live.live_plot_behavior:main",
             "live_plot_decoding_error=falcon_clients.plot_live.live_plot_decoding_error:main",
             "live_plot_ripple_stats=falcon_clients.plot_live.live_ripple_stats:main",
+            "graph_generator=falcon_clients.graph_generator.graph_generator:main",
         ]
     },
-    install_requires=[
-        "pyqt5",
-        "zmq",
-        "pyyaml",
-    ],
     author="Fabian Kloosterman",
     author_email="fabian.kloosterman@nerf.be",
     description="Kloosterman Lab Data Analysis Tools",
