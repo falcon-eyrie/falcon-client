@@ -146,7 +146,7 @@ class Falcon:
             # this will still raise an exception if a graph is running
             self.graph_destroy()
 
-        reply = self.request("graph", "buildfile", str(filename))
+        reply = self.request("graph", "build", str(filename))
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
