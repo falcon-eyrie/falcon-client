@@ -1,6 +1,8 @@
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+
 [![Python 3.6](https://img.shields.io/badge/python-3.6-blue.svg)](https://www.python.org/downloads/release/python-360/)
+![Falcon version](https://img.shields.io/badge/Falcon-v1.0.0-blue)
+    [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 Falcon client is a collection of graphique interface used with Falcon.
 
@@ -8,7 +10,7 @@ Falcon client is a collection of graphique interface used with Falcon.
 
 ## mode user
 ```bash
-   pip install git+https://bitbucket.org/kloostermannerflab/falcon-client/src/2.0/
+   conda install -c KloostermanLab falcon_clients
 ```
 
 ## mode developper

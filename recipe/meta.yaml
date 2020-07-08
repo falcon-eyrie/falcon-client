@@ -1,0 +1,24 @@
+package:
+  name: falcon-clients
+  version: {{ GIT_DESCRIBE_TAG }}
+
+source:
+  git_url: ..
+
+build:
+  number: 0
+  script: "{{ PYTHON }} -m pip install . --no-deps -vv"
+
+requirements:
+  host:
+    - python
+    - pip
+
+  run:
+    - python
+
+test:
+  import:
+    - falcon_clients
+    - falcon_clients.server_control
+    - falcon_clients.plot_live
