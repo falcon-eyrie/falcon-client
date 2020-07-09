@@ -25,13 +25,15 @@ def get_version():
 
 packages = [
     "falcon_clients",
-    "falcon_clients.server_control",
+    "falcon_clients.server_control.ui.simple_client",
+    "falcon_clients.server_control.ui.pyqt",
     "falcon_clients.plot_live",
 ]
 
 setup(
     name="falcon_clients",
-    version= get_version(),
+    version=get_version(),
+    packages=packages,
     entry_points={
         "console_scripts": [
             "simple_client=falcon_clients.server_control.ui.simple_client.simple_client:main",
@@ -42,7 +44,7 @@ setup(
         ]
     },
     install_requires=[
-        "zmq",
+        "pyzmq",
         "pyyaml",
     ],
     author="Fabian Kloosterman",
