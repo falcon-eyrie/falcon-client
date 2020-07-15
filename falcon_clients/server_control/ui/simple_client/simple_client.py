@@ -371,7 +371,7 @@ class FalconClientWindow(QMainWindow):
             if "states" in data:
                 state_data = {k: v["value"] for k, v in data["states"].items()}
                 editable = {
-                    k: v["permission"] == "write" for k, v in data["states"].items()
+                    k: v["permission"] == "W" for k, v in data["states"].items()
                 }
                 states_item = QTreeWidgetItem(
                     top_item, ["states", ""], GraphInfoType["states"].value
