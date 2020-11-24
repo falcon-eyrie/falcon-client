@@ -337,7 +337,7 @@ class FalconEvents:
 
         d = dict(
             kind=message[0].lower(),
-            when=datetime.datetime.strptime(message[1], "%Y/%m/%d %H:%M:%S"),
+            when=datetime.datetime.strptime(message[1], "%Y/%m/%d %H:%M:%S %f"),
             what=message[2],
         )
         if len(message) > 3:

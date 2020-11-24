@@ -6,4 +6,4 @@ Created on Mon Mar  7 16:17:22 2016
 """
 
 nbuffers = 25
-ylim = 150
+ylim = 25000
