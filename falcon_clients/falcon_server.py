@@ -136,6 +136,7 @@ class Falcon:
             self.graph_destroy()
 
         reply = self.request("graph", "build", yaml.dump(graph))
+        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
@@ -147,6 +148,7 @@ class Falcon:
             self.graph_destroy()
 
         reply = self.request("graph", "build", str(filename))
+        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
@@ -165,11 +167,14 @@ class Falcon:
         reply = self.request(
             "graph", command, str(run_env), str(destination), str(source)
         )
+        print("try to start")
+        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
     def graph_stop(self):
         reply = self.request("graph", "stop")
+        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
@@ -334,12 +339,18 @@ class FalconEvents:
         return message
 
     def parse_event(self, message):
-
-        d = dict(
-            kind=message[0].lower(),
-            when=datetime.datetime.strptime(message[1], "%Y/%m/%d %H:%M:%S %f"),
-            what=message[2],
-        )
+        try:
+            d = dict(
+                kind=message[0].lower(),
+                when=datetime.datetime.strptime(message[1], "%Y/%m/%d %H:%M:%S %f"),
+                what=message[2],
+            )
+        except:
+            d = dict(
+                kind=message[0].lower(),
+                when=datetime.datetime.strptime(message[1], "%Y/%m/%d %H:%M:%S"),
+                what=message[2],
+            )
         if len(message) > 3:
             d["where"] = message[3]
 
