@@ -369,7 +369,7 @@ class FalconClientWindow(QMainWindow):
                 )
 
             if "states" in data:
-                state_data = {k: v["value"] for k, v in data["states"].items()}
+                state_data = {k: v["value"] for k, v in data["states"].items() if v["permission"] != "N"}
                 editable = {
                     k: v["permission"] == "W" for k, v in data["states"].items()
                 }
