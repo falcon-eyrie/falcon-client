@@ -136,7 +136,6 @@ class Falcon:
             self.graph_destroy()
 
         reply = self.request("graph", "build", yaml.dump(graph))
-        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
@@ -148,7 +147,6 @@ class Falcon:
             self.graph_destroy()
 
         reply = self.request("graph", "build", str(filename))
-        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
@@ -168,13 +166,11 @@ class Falcon:
             "graph", command, str(run_env), str(destination), str(source)
         )
         print("try to start")
-        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
     def graph_stop(self):
         reply = self.request("graph", "stop")
-        print(reply)
         if reply[0] != b"OK":
             raise FalconRequestError(reply[1])
 
@@ -211,14 +207,23 @@ class Falcon:
             processor=str(processor), state=str(state)
         )
         reply = self.graph_retrieve(request)
-        return reply[str(processor)][str(state)]
+        return self._transform_value_str(reply[str(processor)][str(state)])
 
     def update_state(self, processor, state, value):
+        value=self._transform_value_str(value)
         request = "{{{processor}: {{{state}: {value}}}}}".format(
-            processor=str(processor), state=str(state), value=str(value)
+            processor=str(processor), state=str(state), value=value
         )
+
         reply = self.graph_update(request)
-        return reply[str(processor)][str(state)]
+        return self._transform_value_str(reply[str(processor)][str(state)])
+
+    def _transform_value_str(self, value):
+        if value in ["False", "0"]:
+            return "false"
+        elif value in ["True", "1"]:
+            return "true"
+        return str(value)
 
     def apply_method(self, processor, method, **kwargs):
         request = "{{{processor}: {{{method}: {value}}}}}".format(

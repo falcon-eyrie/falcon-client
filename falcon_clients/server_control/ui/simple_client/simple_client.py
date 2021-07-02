@@ -311,7 +311,6 @@ class FalconClientWindow(QMainWindow):
 
         try:
             b = self.falcon.update_state(processor, state, value)
-            print(b)
             if not b:
                 item.setText(1, self.falcon.retrieve_state(processor, state))
         except:
