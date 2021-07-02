@@ -311,6 +311,7 @@ class FalconClientWindow(QMainWindow):
 
         try:
             b = self.falcon.update_state(processor, state, value)
+            print(b)
             if not b:
                 item.setText(1, self.falcon.retrieve_state(processor, state))
         except:
@@ -351,7 +352,12 @@ class FalconClientWindow(QMainWindow):
         if g is None or len(g) == 0:
             return
 
-        for p, data in g["processors"].items():
+        if "graph" in g: 
+            processors = g["graph"]["processors"]
+        else:
+            processors = g["processors"]
+            
+        for p, data in processors.items():
             top_item = QTreeWidgetItem(None, [p, data["class"]])
 
             if "inports" in data:
