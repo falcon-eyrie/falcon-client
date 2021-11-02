@@ -39,7 +39,7 @@ class RootMsg(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
         if o != 0:
             x = self._tab.Indirect(o + self._tab.Pos)
-            from DataSource import DataSource
+            from falcon_clients.plot_live.DataSource import DataSource
             obj = DataSource()
             obj.Init(self._tab.Bytes, x)
             return obj
