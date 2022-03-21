@@ -20,7 +20,7 @@ def send_data(socket, data, timestamps, fs, message_id):
     d = builder.CreateNumpyVector(reshape_data)
 
     ContinuousData.Start(builder)
-    print(timestamps)
+    #print(timestamps)
     ContinuousData.AddTimestamp(builder, timestamps)
 
     ContinuousData.AddNChannels(builder, nchannels )
@@ -35,33 +35,42 @@ def send_data(socket, data, timestamps, fs, message_id):
     buf = builder.Output()
 
     socket.send(buf)
-    print("data sent")
+    #print("data sent")
 
 
 def stream_data():
 
    glx_data = spikeGLX.Glx(Path(glob(folder + "/*.imec" + str(filenr) + ".ap.bin")[0]))
+   #npx_run_epochs = ta.time_map("npx",np.asarray(run_epochs))*fs
+   sample_number = 100
+   #st= 32*60*glx_data.sample_rate
+   #st = 38337778 #Trial 1
+   start = 56547773
 
-   sample_number = 10
-   st= 37882480
-   en=st + sample_number
+   npacket = 1301*6
    message_id = 0
 
    context = zmq.Context()
    socket = context.socket(zmq.PUB)
    socket.bind("tcp://*:%s" % 3335)
-   time.sleep(0.5)
+   print(start)
+   data = glx_data.data[0:384, start:start+sample_number*npacket].copy()
+   st =0
+   print("ready to stream wait for key")
    while 1:
-       data = glx_data.data[0:384, st:en]
-       send_data(socket, data, st, glx_data.sample_rate, message_id)
-       st=en
-       en+=sample_number
+       send_data(socket, data[:,st:st+sample_number], start+st, glx_data.sample_rate, message_id)
+       st += sample_number
+
        message_id +=1
-       time.sleep(0.1)
-       #time.sleep(sample_number/glx_data.sample_rate)
+       if(message_id > npacket):
+          break
+       #time.sleep(0.1)
+       time.sleep(100/30000)
+
+   print(st+start)
 
 if __name__ == '__main__':
-    folder = "/mnt/fk-fileserver/Project_PFC/Felix/sessions/2020-11-07/processed/catgt_2020-11-07_g0"
+    folder = "/mnt/fk-fileserver/Project_PFC/Ignacio/sessions/2021-03-08/neuropixels"
     filenr = 0
     stream_data()
 
