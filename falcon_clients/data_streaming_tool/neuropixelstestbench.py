@@ -55,22 +55,27 @@ def stream_data():
    socket.bind("tcp://*:%s" % 3335)
    print(start)
    data = glx_data.data[0:384, start:start+sample_number*npacket].copy()
-   st =0
-   print("ready to stream wait for key")
+   print(start)
    while 1:
-       send_data(socket, data[:,st:st+sample_number], start+st, glx_data.sample_rate, message_id)
-       st += sample_number
+      st = 0
+      message_id=0
+      x = input("ready to stream wait for key")
+      if x == "q":
+         break
+      print(x)
+      while 1:
+         send_data(socket, data[:,st:st+sample_number], start+st, glx_data.sample_rate, message_id)
+         st += sample_number
 
-       message_id +=1
-       if(message_id > npacket):
-          break
-       #time.sleep(0.1)
-       time.sleep(100/30000)
-
-   print(st+start)
+         message_id +=1
+         if(message_id > npacket):
+            break
+         #time.sleep(0.1)
+         time.sleep(100/30000)
 
 if __name__ == '__main__':
     folder = "/mnt/fk-fileserver/Project_PFC/Ignacio/sessions/2021-03-08/neuropixels"
+#    folder = "/mnt/fk-fileserver/Project_PFC/Ignacio/sessions/2021-03-08/processed/catgt_2021-03-08_g0"
     filenr = 0
     stream_data()
 
