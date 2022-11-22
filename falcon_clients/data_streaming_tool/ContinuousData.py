@@ -52,41 +52,82 @@ class ContinuousData(object):
         return o == 0
 
     # ContinuousData
-    def NChannels(self):
+    def EventCodes(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint16Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 2))
+        return 0
+
+    # ContinuousData
+    def EventCodesAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint16Flags, o)
+        return 0
+
+    # ContinuousData
+    def EventCodesLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ContinuousData
+    def EventCodesIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
+        return o == 0
+
+    # ContinuousData
+    def Stream(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # ContinuousData
+    def NChannels(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
     # ContinuousData
     def NSamples(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
     # ContinuousData
-    def Timestamp(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
+    def SampleNum(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
     # ContinuousData
+    def Timestamp(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # ContinuousData
     def MessageId(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
     # ContinuousData
     def SampleRate(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
-def Start(builder): builder.StartObject(6)
+def Start(builder): builder.StartObject(9)
 def ContinuousDataStart(builder):
     """This method is deprecated. Please switch to Start."""
     return Start(builder)
@@ -98,23 +139,39 @@ def StartSamplesVector(builder, numElems): return builder.StartVector(4, numElem
 def ContinuousDataStartSamplesVector(builder, numElems):
     """This method is deprecated. Please switch to Start."""
     return StartSamplesVector(builder, numElems)
-def AddNChannels(builder, nChannels): builder.PrependUint32Slot(1, nChannels, 0)
+def AddEventCodes(builder, eventCodes): builder.PrependUOffsetTRelativeSlot(1, flatbuffers.number_types.UOffsetTFlags.py_type(eventCodes), 0)
+def ContinuousDataAddEventCodes(builder, eventCodes):
+    """This method is deprecated. Please switch to AddEventCodes."""
+    return AddEventCodes(builder, eventCodes)
+def StartEventCodesVector(builder, numElems): return builder.StartVector(2, numElems, 2)
+def ContinuousDataStartEventCodesVector(builder, numElems):
+    """This method is deprecated. Please switch to Start."""
+    return StartEventCodesVector(builder, numElems)
+def AddStream(builder, stream): builder.PrependUOffsetTRelativeSlot(2, flatbuffers.number_types.UOffsetTFlags.py_type(stream), 0)
+def ContinuousDataAddStream(builder, stream):
+    """This method is deprecated. Please switch to AddStream."""
+    return AddStream(builder, stream)
+def AddNChannels(builder, nChannels): builder.PrependUint32Slot(3, nChannels, 0)
 def ContinuousDataAddNChannels(builder, nChannels):
     """This method is deprecated. Please switch to AddNChannels."""
     return AddNChannels(builder, nChannels)
-def AddNSamples(builder, nSamples): builder.PrependUint32Slot(2, nSamples, 0)
+def AddNSamples(builder, nSamples): builder.PrependUint32Slot(4, nSamples, 0)
 def ContinuousDataAddNSamples(builder, nSamples):
     """This method is deprecated. Please switch to AddNSamples."""
     return AddNSamples(builder, nSamples)
-def AddTimestamp(builder, timestamp): builder.PrependUint64Slot(3, timestamp, 0)
+def AddSampleNum(builder, sampleNum): builder.PrependUint64Slot(5, sampleNum, 0)
+def ContinuousDataAddSampleNum(builder, sampleNum):
+    """This method is deprecated. Please switch to AddSampleNum."""
+    return AddSampleNum(builder, sampleNum)
+def AddTimestamp(builder, timestamp): builder.PrependFloat64Slot(6, timestamp, 0.0)
 def ContinuousDataAddTimestamp(builder, timestamp):
     """This method is deprecated. Please switch to AddTimestamp."""
     return AddTimestamp(builder, timestamp)
-def AddMessageId(builder, messageId): builder.PrependUint64Slot(4, messageId, 0)
+def AddMessageId(builder, messageId): builder.PrependUint64Slot(7, messageId, 0)
 def ContinuousDataAddMessageId(builder, messageId):
     """This method is deprecated. Please switch to AddMessageId."""
     return AddMessageId(builder, messageId)
-def AddSampleRate(builder, sampleRate): builder.PrependUint32Slot(5, sampleRate, 0)
+def AddSampleRate(builder, sampleRate): builder.PrependUint32Slot(8, sampleRate, 0)
 def ContinuousDataAddSampleRate(builder, sampleRate):
     """This method is deprecated. Please switch to AddSampleRate."""
     return AddSampleRate(builder, sampleRate)

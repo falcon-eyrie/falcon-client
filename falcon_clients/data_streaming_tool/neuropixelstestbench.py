@@ -20,13 +20,13 @@ def send_data(socket, data, timestamps, fs, message_id):
     d = builder.CreateNumpyVector(reshape_data)
 
     ContinuousData.Start(builder)
-    #print(timestamps)
-    ContinuousData.AddTimestamp(builder, timestamps)
+    ContinuousData.AddEventCodes(builder, 0)
+    ContinuousData.AddTimestamp(builder, timestamps/30000)
+    ContinuousData.AddSampleNum(builder, timestamps)
 
     ContinuousData.AddNChannels(builder, nchannels )
     ContinuousData.AddSampleRate(builder, fs)
     ContinuousData.AddNSamples(builder, nsamples)
-
     ContinuousData.AddSamples(builder, d)
     ContinuousData.AddMessageId(builder, message_id)
     packaged_data =ContinuousData.End(builder)
@@ -75,7 +75,7 @@ def stream_data():
 
 if __name__ == '__main__':
     folder = "/mnt/fk-fileserver/Project_PFC/Ignacio/sessions/2021-03-08/neuropixels"
-#    folder = "/mnt/fk-fileserver/Project_PFC/Ignacio/sessions/2021-03-08/processed/catgt_2021-03-08_g0"
+    folder = "/mnt/fk-fileserver/Project_PFC/Ignacio/sessions/2021-03-08/processed/catgt_2021-03-08_g0"
     filenr = 0
     stream_data()
 
